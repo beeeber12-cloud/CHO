@@ -241,9 +241,22 @@ function QuestionCard({
                   <span className="text-2xs text-[#6F8377] mr-1.5">정답</span>
                   {q.answer}
                 </p>
+
+                {/* 왜 그게 답인지 — 근거가 된 성경 본문.
+                    정답만 보여 주면 "왜 그게 답이지" 에서 멈춘다. 본문을 같이 두면
+                    거기서 한 번 더 읽게 된다. 정답 자리는 굵게 나온다. */}
+                {q.proofs?.map((p, i) => (
+                  <div key={i} className="mt-2 bg-white/70 rounded-2xl px-3.5 py-2.5">
+                    <p className="text-2xs font-bold text-[#2F5D4A]">{p.ref}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#33413a] break-keep scripture-font">
+                      <Marked text={p.text} />
+                    </p>
+                  </div>
+                ))}
+
                 {q.fixed && (
                   <p className="mt-1.5 text-2xs text-[#8B9B90] leading-relaxed break-keep px-1">
-                    ※ 고친 자리 — {q.fixed}
+                    고친 자리 — {q.fixed}
                   </p>
                 )}
               </motion.div>
@@ -252,6 +265,27 @@ function QuestionCard({
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * 근거 본문 안의 `**…**` 를 굵게 그린다.
+ * 문제지가 정답에 해당하는 자리를 그렇게 표시해 두었다 — 그 자리가 눈에 들어와야
+ * 본문을 훑으며 "아, 여기구나" 가 된다.
+ */
+function Marked({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+        part.startsWith("**") && part.endsWith("**") ? (
+          <strong key={i} className="font-bold text-[#0C3B2E]">
+            {part.slice(2, -2)}
+          </strong>
+        ) : (
+          <React.Fragment key={i}>{part}</React.Fragment>
+        )
+      )}
+    </>
   );
 }
 
