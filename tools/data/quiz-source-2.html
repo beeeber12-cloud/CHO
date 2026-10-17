@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>성경 4권 퀴즈 30문제 - 오류 검수 및 수정본</title>
+<style>
+:root{--navy:#1d3557;--blue:#2767a8;--pale:#eef5fc;--ink:#263238;--line:#dce3ea;--red:#a83232}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#f4f7fa;color:var(--ink);font-family:Arial,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;line-height:1.75}
+.container{max-width:1000px;margin:auto;background:#fff;padding:clamp(18px,4vw,42px);border-radius:16px;box-shadow:0 5px 24px #14253b12}
+h1{font-size:clamp(25px,4vw,36px);text-align:center;line-height:1.35;color:var(--navy);margin:8px 0 10px}
+.subtitle{text-align:center;color:#5f6f7f;margin-bottom:28px}
+h2{font-size:25px;color:var(--navy);border-bottom:2px solid var(--blue);padding:0 0 10px;margin-top:42px}
+h2 small{font-size:14px;color:#6b7c8d;font-weight:normal}
+h3{color:var(--navy);margin-top:30px}
+.notice{background:#edf7f3;border-left:5px solid #249777;padding:16px 18px;border-radius:8px;margin:20px 0}
+.warn{background:#fff7e8;border-left:5px solid #d99b25;padding:16px 18px;border-radius:8px;margin:20px 0}
+.toolbar{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:20px}
+button{border:0;background:var(--blue);color:white;border-radius:8px;padding:11px 16px;font-weight:bold;cursor:pointer;font-size:14px}
+button.secondary{background:#526272}
+.question-card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0;break-inside:avoid}
+.q-meta{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.q-num{display:inline-grid;place-items:center;background:var(--navy);color:#fff;border-radius:7px;min-width:36px;height:34px;font-weight:bold}
+.type,.ref{font-size:13px;padding:4px 9px;border-radius:20px;background:var(--pale);color:var(--navy)}
+.ref{background:#f2f4f6;color:#475569}
+.prompt{font-size:16px;font-weight:500;margin:8px 0 12px;word-break:keep-all}
+.choices{padding:10px 12px;background:#f8fafc;border-radius:8px;margin:8px 0}
+.answer{display:inline-block;margin-top:6px;background:#fff0f0;color:var(--red);padding:8px 12px;border-radius:7px}
+.note{font-size:13px;color:#64748b;margin:10px 0 0}
+.audit{margin-top:12px;font-size:13px;color:#475569}
+.audit summary{cursor:pointer;font-weight:bold;color:#8a5a00}
+.audit li{margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:16px 0}
+th,td{border:1px solid var(--line);padding:10px;vertical-align:top;text-align:left}
+th{background:#edf3f9;color:var(--navy)}
+.severity{display:inline-block;padding:3px 7px;border-radius:5px;background:#fff2d6;color:#7a5000;font-weight:bold;white-space:nowrap}
+.footer{margin-top:35px;border-top:1px solid var(--line);padding-top:18px;color:#6b7280;font-size:13px}
+@media(max-width:640px){body{padding:8px}.container{padding:14px}.question-card{padding:14px}table{font-size:12px}th,td{padding:7px}.prompt{font-size:15px}}
+@media print{body{background:#fff;padding:0}.container{box-shadow:none;max-width:100%;padding:0}.toolbar{display:none}.question-card{break-inside:avoid}details.audit{display:none}h2{break-after:avoid}}
+</style>
+</head>
+<body><div class="container">
+<div class="toolbar"><button onclick="window.print()">🖨️ 인쇄 / PDF 저장</button><button class="secondary" onclick="document.querySelectorAll('details.audit').forEach(x=>x.open=!x.open)">검수 메모 열기/닫기</button></div>
+<h1>성경 4권 퀴즈 30문제<br>오류 검수 및 수정본</h1>
+<div class="subtitle">에베소서 · 빌립보서 · 골로새서 · 빌레몬서 | 개역개정 기준</div>
+<div class="notice"><strong>수정 원칙</strong><br>성경 본문과 정답이 맞는지, 빈칸을 채웠을 때 문장이 정확히 완성되는지, 질문이 실제 본문에 근거하는지 확인했습니다. 각 문제의 ‘검수 메모 보기’를 누르면 원본에서 발견한 문제와 수정 이유를 확인할 수 있습니다.</div>
+<div class="warn"><strong>중요한 구분</strong><br>원본에는 단순 오탈자뿐 아니라 성경 본문을 요약한 표현, 번역본이 섞인 표현, 빈칸과 정답이 문법적으로 맞지 않는 사례가 함께 있습니다. 아래 수정본은 개역개정 본문을 기준으로 문항을 정리했습니다. 인쇄 전에는 교회에서 사용하는 성경책의 판본과 최종 대조하는 것을 권장합니다.</div>
+<h2>2. 수정된 문제지</h2>
+<p>정답은 진행자 확인용으로 표시되어 있습니다. 참가자 배포용으로 사용하려면 정답 영역을 숨기거나 별도의 문제지만 출력해 사용하세요. 검수 메모는 문제 아래에서 펼쳐 볼 수 있습니다.</p>
+<section><h2>📖 에베소서 <small>(1~8번)</small></h2><article class="question-card">
+      <div class="q-meta"><span class="q-num">01</span><span class="type">빈칸 채우기</span><span class="ref">에베소서 1:7</span></div>
+      <p class="prompt">우리는 그리스도 안에서 그의 은혜의 풍성함을 따라 그의 피로 말미암아 속량 곧 (　　　　)을 받았느니라.</p>
+      <div class="answer"><strong>정답</strong>　죄 사함</div>
+      <p class="note">본문 표현과 정답이 일치합니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본의 ‘죄사함’은 의미상 맞지만, 개역개정 표기에 맞춰 ‘죄 사함’으로 띄어 썼습니다.</li></ul></details>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">02</span><span class="type">단답형</span><span class="ref">에베소서 2:10</span></div>
+      <p class="prompt">우리는 그리스도 예수 안에서 무엇을 위하여 지으심을 받았습니까?</p>
+      <div class="answer"><strong>정답</strong>　선한 일</div>
+      <p class="note">원문 구절을 묻는 질문으로 수정했습니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본은 ‘하나님의 무엇으로 빚으셨나요?’라고 물어 본문에 없는 ‘작품’이라는 답도 허용했습니다. 본문이 직접 말하는 표현은 ‘선한 일을 위하여 지으심을 받은 자’입니다.</li></ul></details>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">03</span><span class="type">빈칸 채우기</span><span class="ref">에베소서 2:19</span></div>
+      <p class="prompt">그러므로 이제부터 너희는 외인도 아니요 나그네도 아니요 오직 성도들과 동일한 (　　　　)이요 하나님의 권속이라.</p>
+      <div class="answer"><strong>정답</strong>　시민</div>
+      <p class="note">정답이 본문과 일치합니다.</p>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">04</span><span class="type">빈칸 채우기</span><span class="ref">에베소서 3:17</span></div>
+      <p class="prompt">믿음으로 말미암아 그리스도께서 너희 마음에 (　　　　) 하시옵고.</p>
+      <div class="answer"><strong>정답</strong>　계시게</div>
+      <p class="note">개역개정 문장에 맞게 인용문과 질문을 고쳤습니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본의 ‘마음에 거주하게 하시고’는 개역개정 본문 문구가 아닙니다. 해당 절의 표현은 ‘그리스도께서 너희 마음에 계시게 하시옵고’입니다.</li></ul></details>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">05</span><span class="type">객관식</span><span class="ref">에베소서 4:26</span></div>
+      <p class="prompt">분을 내어도 (　　　　) 말며 해가 지도록 분을 품지 말고.</p><div class="choices">1 죄를 지어도　2 죄를 짓지　3 크게　4 오래</div>
+      <div class="answer"><strong>정답</strong>　② 죄를 짓지</div>
+      <p class="note">본문 표현에 맞게 빈칸과 보기를 정리했습니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본 정답 ‘죄를’만으로는 문장 속 표현이 완성되지 않습니다. 정확한 표현은 ‘죄를 짓지 말며’입니다.</li></ul></details>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">06</span><span class="type">빈칸 채우기</span><span class="ref">에베소서 4:30</span></div>
+      <p class="prompt">하나님의 성령을 (　　　　)하게 하지 말라 그 안에서 너희가 구원의 날까지 인치심을 받았느니라.</p>
+      <div class="answer"><strong>정답</strong>　근심</div>
+      <p class="note">본문 문장에 맞게 빈칸을 구성했습니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본 정답 ‘근심’은 빈칸에 들어갈 수 있지만, ‘근심하게’까지 빈칸으로 처리하면 문장 구조가 더 명확합니다. 수정본에서는 정답을 ‘근심’으로 유지하고 문장에 ‘하게’를 붙였습니다.</li></ul></details>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">07</span><span class="type">빈칸 채우기</span><span class="ref">에베소서 5:18</span></div>
+      <p class="prompt">술 취하지 말라 이는 (　　　　)한 것이니 오직 성령으로 충만함을 받으라.</p>
+      <div class="answer"><strong>정답</strong>　방탕</div>
+      <p class="note">본문과 정답이 일치합니다.</p>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">08</span><span class="type">빈칸 채우기</span><span class="ref">에베소서 6:4</span></div>
+      <p class="prompt">또 아비들아 너희 자녀를 노엽게 하지 말고 오직 주의 교훈과 (　　　　)으로 양육하라.</p>
+      <div class="answer"><strong>정답</strong>　훈계</div>
+      <p class="note">본문과 정답이 일치합니다.</p>
+    </article></section><section><h2>📖 빌립보서 <small>(9~16번)</small></h2><article class="question-card">
+      <div class="q-meta"><span class="q-num">09</span><span class="type">빈칸 채우기</span><span class="ref">빌립보서 1:3</span></div>
+      <p class="prompt">내가 너희를 생각할 때마다 나의 (　　　　)께 감사하며.</p>
+      <div class="answer"><strong>정답</strong>　하나님</div>
+      <p class="note">문장 구조와 빈칸을 바로잡았습니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본은 ‘나의 기억을 하나님께 감사하며’라는 형태로 문장을 잘못 조립했습니다. 개역개정은 ‘내가 너희를 생각할 때마다 나의 하나님께 감사하며’입니다.</li></ul></details>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">10</span><span class="type">빈칸 채우기</span><span class="ref">빌립보서 1:27</span></div>
+      <p class="prompt">오직 너희는 그리스도의 복음에 합당하게 (　　　　).</p>
+      <div class="answer"><strong>정답</strong>　생활하라</div>
+      <p class="note">본문의 어순과 빈칸을 수정했습니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본의 ‘그리스도 합당하게’는 ‘그리스도의 복음에 합당하게’가 되어야 합니다. 원본 정답 ‘복음에 / 생활하라’는 두 답을 나란히 적어 정답 형식이 불명확했습니다.</li></ul></details>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">11</span><span class="type">객관식</span><span class="ref">빌립보서 2:3</span></div>
+      <p class="prompt">아무 일에든지 다툼이나 허영으로 하지 말고 오직 (　　　　) 마음으로 각각 자기보다 남을 낫게 여기고.</p><div class="choices">1 교만한　2 겸손한　3 열심인　4 거룩한</div>
+      <div class="answer"><strong>정답</strong>　② 겸손한</div>
+      <p class="note">본문과 정답이 일치합니다.</p>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">12</span><span class="type">빈칸 채우기</span><span class="ref">빌립보서 2:5</span></div>
+      <p class="prompt">너희 안에 이 마음을 품으라 곧 그리스도 예수의 (　　　　)이니.</p>
+      <div class="answer"><strong>정답</strong>　마음</div>
+      <p class="note">본문과 정답이 일치합니다.</p>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">13</span><span class="type">빈칸 채우기</span><span class="ref">빌립보서 2:12</span></div>
+      <p class="prompt">항상 복종하여 두렵고 떨림으로 너희 (　　　　)을 이루라.</p>
+      <div class="answer"><strong>정답</strong>　구원</div>
+      <p class="note">정답이 본문과 일치합니다.</p>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">14</span><span class="type">빈칸 채우기</span><span class="ref">빌립보서 3:13-14</span></div>
+      <p class="prompt">뒤에 있는 것은 잊어버리고 앞에 있는 것을 잡으려고 (　　　　)을 향하여 그리스도 예수 안에서 하나님이 위에서 부르신 부름의 상을 위하여 달려가노라.</p>
+      <div class="answer"><strong>정답</strong>　푯대</div>
+      <p class="note">본문의 문맥에 맞춰 빈칸을 명확히 했습니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본의 답 ‘앞에’는 인용문 일부에는 맞지만, 문장 자체가 중간에서 끝나 있어 질문의 완성도가 낮았습니다. 수정본은 이어지는 핵심 표현 ‘푯대’를 묻도록 구성했습니다.</li></ul></details>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">15</span><span class="type">객관식</span><span class="ref">빌립보서 4:6</span></div>
+      <p class="prompt">아무 것도 염려하지 말고 다만 모든 일에 (　　　　)와 간구로, 너희 구할 것을 감사함으로 하나님께 아뢰라.</p><div class="choices">1 기도　2 찬양　3 헌신　4 금식</div>
+      <div class="answer"><strong>정답</strong>　① 기도</div>
+      <p class="note">본문과 정답이 일치합니다.</p>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">16</span><span class="type">빈칸 채우기</span><span class="ref">빌립보서 4:13</span></div>
+      <p class="prompt">내게 능력 주시는 자 안에서 내가 모든 것을 (　　　　).</p>
+      <div class="answer"><strong>정답</strong>　할 수 있느니라</div>
+      <p class="note">본문과 정답이 일치합니다.</p>
+    </article></section><section><h2>📖 골로새서 <small>(17~25번)</small></h2><article class="question-card">
+      <div class="q-meta"><span class="q-num">17</span><span class="type">빈칸 채우기</span><span class="ref">골로새서 1:13</span></div>
+      <p class="prompt">그가 우리를 흑암의 권세에서 건져내사 그의 사랑의 (　　　　)로 옮기셨으니.</p>
+      <div class="answer"><strong>정답</strong>　아들의 나라</div>
+      <p class="note">본문과 정답이 일치합니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본 상단 안내문은 ‘아들의 나라’로 수정했다고 되어 있지만, 본문 문장 자체가 정확한지와 별도로 다른 문항도 함께 검수해야 합니다. 수정본에서는 해당 표현을 유지했습니다.</li></ul></details>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">18</span><span class="type">빈칸 채우기</span><span class="ref">골로새서 1:27</span></div>
+      <p class="prompt">이 비밀은 너희 안에 계신 (　　　　)시니 곧 영광의 소망이니라.</p>
+      <div class="answer"><strong>정답</strong>　그리스도</div>
+      <p class="note">빈칸과 문장을 문법적으로 맞게 다듬었습니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본의 인용문은 ‘너희 안에 계신 ( )니’로 되어 있어 빈칸에 ‘그리스도’를 넣으면 ‘그리스도니’가 되어 문법적으로 어색합니다. 본문 표현 ‘그리스도시니’에 맞게 조사 부분을 수정했습니다.</li></ul></details>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">19</span><span class="type">객관식</span><span class="ref">골로새서 2:6-7</span></div>
+      <p class="prompt">그러므로 너희가 그리스도 예수를 주로 받았으니 그 안에서 행하되 그 안에 (　　　　)을 박으며 세움을 받아.</p><div class="choices">1 뿌리　2 열매　3 가지　4 꽃</div>
+      <div class="answer"><strong>정답</strong>　① 뿌리</div>
+      <p class="note">본문과 정답이 일치합니다.</p>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">20</span><span class="type">빈칸 채우기</span><span class="ref">골로새서 2:8</span></div>
+      <p class="prompt">누가 철학과 헛된 (　　　　)로 너희를 사로잡을까 주의하라 이것은 사람의 전통과 세상의 초등학문을 따름이요 그리스도를 따름이 아니니라.</p>
+      <div class="answer"><strong>정답</strong>　속임수</div>
+      <p class="note">본문과 정답이 일치합니다.</p>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">21</span><span class="type">빈칸 채우기</span><span class="ref">골로새서 3:1</span></div>
+      <p class="prompt">그러므로 너희가 (　　　　)와 함께 다시 살리심을 받았으면 위의 것을 찾으라.</p>
+      <div class="answer"><strong>정답</strong>　그리스도</div>
+      <p class="note">본문과 정답이 일치합니다.</p>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">22</span><span class="type">빈칸 채우기</span><span class="ref">골로새서 3:9</span></div>
+      <p class="prompt">너희가 서로 거짓말을 하지 말라 (　　　　)와 그 행위를 벗어 버리고.</p>
+      <div class="answer"><strong>정답</strong>　옛 사람</div>
+      <p class="note">개역개정 띄어쓰기와 문장 표기를 맞췄습니다.</p>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">23</span><span class="type">빈칸 채우기</span><span class="ref">골로새서 3:15</span></div>
+      <p class="prompt">그리스도의 (　　　　)이 너희 마음을 주관하게 하라 너희는 평강을 위하여 한 몸으로 부르심을 받았나니 또한 너희는 감사하는 자가 되라.</p>
+      <div class="answer"><strong>정답</strong>　평강</div>
+      <p class="note">본문과 정답이 일치합니다.</p>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">24</span><span class="type">빈칸 채우기</span><span class="ref">골로새서 4:5</span></div>
+      <p class="prompt">외인에게 대해서는 지혜로 행하여 (　　　　)을 아끼라.</p>
+      <div class="answer"><strong>정답</strong>　세월</div>
+      <p class="note">본문과 정답이 일치합니다.</p>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">25</span><span class="type">객관식</span><span class="ref">골로새서 4:6</span></div>
+      <p class="prompt">너희 말을 항상 은혜 가운데서 소금으로 맛을 냄과 같이 하라 그리하면 각 사람에게 마땅히 대답할 것을 (　　　　).</p><div class="choices">1 알게 되리라　2 깨닫게 하리라　3 알리라　4 들으리라</div>
+      <div class="answer"><strong>정답</strong>　③ 알리라</div>
+      <p class="note">본문과 정답이 일치합니다.</p>
+    </article></section><section><h2>📖 빌레몬서 <small>(26~30번)</small></h2><article class="question-card">
+      <div class="q-meta"><span class="q-num">26</span><span class="type">빈칸 채우기</span><span class="ref">빌레몬서 1:4</span></div>
+      <p class="prompt">내가 항상 내 하나님께 감사하고 기도할 때에 너를 (　　　　).</p>
+      <div class="answer"><strong>정답</strong>　말함은</div>
+      <p class="note">개역개정 본문에 맞게 정답을 수정했습니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본 정답 ‘기억’은 새번역 등 다른 번역의 의미와 가깝지만, 개역개정 본문은 ‘너를 말함은’입니다. 개역개정 기준으로는 ‘말함은’이 정답입니다.</li></ul></details>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">27</span><span class="type">빈칸 채우기</span><span class="ref">빌레몬서 1:7</span></div>
+      <p class="prompt">형제여 성도들의 마음이 너로 말미암아 (　　　　)을 얻었으니 내가 너의 사랑으로 많은 기쁨과 위로를 받았노라.</p>
+      <div class="answer"><strong>정답</strong>　평안함</div>
+      <p class="note">문장 순서와 빈칸을 바로잡았습니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본은 ‘성도들의 평안이 네로 말미암아 마음을 얻었으니’처럼 본문 어순과 조사가 뒤섞여 있었습니다. 실제 본문은 ‘성도들의 마음이 … 평안함을 얻었으니’입니다.</li></ul></details>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">28</span><span class="type">빈칸 채우기</span><span class="ref">빌레몬서 1:15</span></div>
+      <p class="prompt">그가 잠시 떠나게 된 것은 이를 인하여 그를 (　　　　) 두게 함이니.</p>
+      <div class="answer"><strong>정답</strong>　영원히</div>
+      <p class="note">본문 어순을 개역개정 표현에 맞췄습니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본의 ‘너로 하여금 그를 영원히 두게 함이리니’는 개역개정 문구와 다릅니다. 수정본은 개역개정 표현인 ‘이를 인하여 그를 영원히 두게 함이니’에 맞췄습니다.</li></ul></details>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">29</span><span class="type">객관식</span><span class="ref">빌레몬서 1:18</span></div>
+      <p class="prompt">그가 만일 네게 불의를 행하였거나 네게 빚진 것이 있으면 이것을 (　　　　) 계산하라.</p><div class="choices">1 내 앞으로　2 오네시모에게　3 빌레몬에게　4 하나님께</div>
+      <div class="answer"><strong>정답</strong>　① 내 앞으로</div>
+      <p class="note">본문의 표현과 보기 형식을 수정했습니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본은 ‘그것을 내로 계산하라’로 문장이 어색했습니다. 개역개정의 핵심 표현은 ‘이것을 내 앞으로 계산하라’입니다.</li></ul></details>
+    </article><article class="question-card">
+      <div class="q-meta"><span class="q-num">30</span><span class="type">빈칸 채우기</span><span class="ref">빌레몬서 1:22</span></div>
+      <p class="prompt">오직 너는 나를 위하여 (　　　　)를 예비하라 너희 기도로 내가 너희에게 나아가게 하여 주시기를 바라노라.</p>
+      <div class="answer"><strong>정답</strong>　처소</div>
+      <p class="note">개역개정 본문에 맞게 정답을 수정했습니다.</p><details class="audit"><summary>검수 메모 보기</summary><ul><li>원본 정답 ‘숙소’는 의미를 쉽게 풀어쓴 말이지만, 개역개정 본문에 적힌 단어는 ‘처소’입니다.</li></ul></details>
+    </article></section>
+<h2>3. 진행 전 마지막 확인 사항</h2>
+<ul>
+<li><strong>성경 번역본 통일:</strong> 모든 참가자에게 개역개정 기준이라고 안내합니다. 다른 번역본의 익숙한 표현을 정답으로 인정할지 여부는 대회 규칙에 미리 적어 두세요.</li>
+<li><strong>띄어쓰기 허용:</strong> ‘죄사함/죄 사함’처럼 띄어쓰기만 다른 답을 허용할지 결정합니다. 암송 대회라면 본문 표기를 기준으로 안내하는 것이 좋습니다.</li>
+<li><strong>객관식 채점:</strong> 객관식은 번호와 정답 문구를 함께 기록하고, 문제지와 진행자용 정답표의 번호가 일치하는지 확인합니다.</li>
+<li><strong>구절 범위:</strong> 빌립보서 3:13-14처럼 두 절을 사용하는 문항은 문제에 인용한 문장이 어느 절까지 이어지는지 표시합니다.</li>
+<li><strong>인쇄 전 검토:</strong> 교회에서 실제 사용하는 개역개정 성경과 최종 대조하면 판본 표기, 문장부호, 띄어쓰기 차이를 한 번 더 확인할 수 있습니다.</li>
+</ul>
+<div class="footer">수정본은 원본의 30문항 구성을 유지하면서 질문과 정답의 일치 여부를 우선 정리한 파일입니다. 성경 본문은 개역개정 기준으로 정리했으며, 일부 문항은 정확한 암송이 가능하도록 질문 자체를 바꾸었습니다.</div>
+</div></body></html>

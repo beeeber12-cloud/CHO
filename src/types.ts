@@ -327,6 +327,8 @@ export interface DatabaseSchema {
   savedVerses?: SavedVerse[];
   /** 성경읽기 챌린지. 도는 것은 한 번에 하나로 둔다 */
   challenges?: ReadingChallenge[];
+  /** 성경퀴즈대회 탭을 열어 둘지 (관리자가 설정에서 켠다) */
+  quiz?: { active: boolean };
   /** 개인 영성일기. 본인 외에는 절대 내보내지 않는다 */
   journals?: JournalEntry[];
   pushSubscriptions?: PushSubscriptionRecord[];

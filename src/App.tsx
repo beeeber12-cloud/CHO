@@ -21,6 +21,7 @@ import { SectionLabel, RowGroup, Row, Switch } from "./components/SettingsUI";
 import ChallengeTab from "./components/ChallengeTab";
 import AppGuide, { guideSeen } from "./components/AppGuide";
 import FirstRunSetup, { firstRunSetupDone } from "./components/FirstRunSetup";
+import BibleQuizTab from "./components/BibleQuizTab";
 import ThemeStudio from "./components/ThemeStudio";
 import ScreenModeSetting from "./components/ScreenModeSetting";
 import {
@@ -34,7 +35,7 @@ import {
   saveMode,
   savedMode
 } from "./lib/theme";
-import { clearToken, getCommunity, saveCommunity } from "./lib/session";
+import { authFetch, clearToken, getCommunity, saveCommunity } from "./lib/session";
 import { useSwipe, isTypingTarget } from "./lib/useSwipe";
 import { journalOn, setJournalOn } from "./lib/journalPref";
 
@@ -44,9 +45,9 @@ interface UserProfile {
   role: 'admin' | 'member';
 }
 
-type TabType = 'notice' | 'feed' | 'gratitude' | 'challenge' | 'bible' | 'my' | 'qna' | 'settings';
+type TabType = 'notice' | 'feed' | 'gratitude' | 'challenge' | 'bible' | 'my' | 'qna' | 'quiz' | 'settings';
 
-const TAB_KEYS: TabType[] = ['notice', 'feed', 'gratitude', 'challenge', 'bible', 'my', 'qna', 'settings'];
+const TAB_KEYS: TabType[] = ['notice', 'feed', 'gratitude', 'challenge', 'bible', 'my', 'qna', 'quiz', 'settings'];
 
 /**
  * 탭 한 곳 정의. PC 탭 바와 모바일 하단 바가 **같은 목록**을 보고 그린다.
@@ -62,6 +63,7 @@ const TAB_DEFS: Record<TabType, { label: string; short: string; icon: TabIcon }>
   bible:     { label: "성경 읽기방", short: "성경통독", icon: BibleIcon },
   my:        { label: "나의 기록",   short: "나의기록", icon: User },
   qna:       { label: "성경 Q&A",    short: "성경Q&A",  icon: HelpCircle },
+  quiz:      { label: "성경퀴즈",     short: "성경퀴즈", icon: Trophy },
   settings:  { label: "알림 설정",   short: "알림설정", icon: Bell }
 };
 
@@ -121,6 +123,8 @@ export default function App() {
    * 챌린지가 끝나면 그 다음 날 감사 탭이 돌아온다 (서버가 날짜로 판정한다).
    */
   const [challengeOn, setChallengeOn] = useState<boolean>(false);
+  /** 성경퀴즈대회 탭이 열려 있는가 (관리자가 설정에서 켠다) */
+  const [quizOn, setQuizOn] = useState<boolean>(false);
   /** 처음 들어오신 분께 보여드리는 앱 사용 안내 */
   const [guideOpen, setGuideOpen] = useState<boolean>(false);
   /** 앱 사용법 바로 다음에 딱 한 번 — 글씨 크기·알림 맞추기 */
@@ -166,6 +170,10 @@ export default function App() {
   };
 
   const refreshChallenge = React.useCallback(() => {
+    fetch("/api/quiz")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((q) => setQuizOn(!!q?.active))
+      .catch(() => {});
     fetch("/api/challenges/current")
       .then((r) => (r.ok ? r.json() : null))
       .then((c) => setChallengeOn(!!c?.challenge))
@@ -219,9 +227,11 @@ export default function App() {
    */
   const visibleTabs: TabType[] = React.useMemo(() => {
     const tabs: TabType[] = ["notice", "bible", "feed", challengeOn ? "challenge" : "gratitude", "my"];
+    // 퀴즈대회는 한철 행사다 — 켜 둔 동안만 탭이 선다
+    if (quizOn) tabs.push("quiz");
     if (SHOW_QNA_TAB) tabs.push("qna");
     return tabs;
-  }, [challengeOn]);
+  }, [challengeOn, quizOn]);
 
   /**
    * 탭이 바뀔 때 새 화면이 어느 쪽에서 들어올지.
@@ -310,6 +320,11 @@ export default function App() {
     const allowed = activeTab === "challenge" && currentUser?.role === "admin";
     if (!visibleTabs.includes(activeTab) && !allowed) setActiveTab("notice");
   }, [visibleTabs, activeTab, currentUser]);
+
+  // 퀴즈를 끈 뒤에도 활성 탭이 quiz 로 남아 빈 화면이 되는 것 방지
+  useEffect(() => {
+    if (!quizOn && activeTab === "quiz") setActiveTab("notice");
+  }, [quizOn, activeTab]);
 
   // Q&A 를 숨긴 상태에서 이전 세션의 활성 탭이 qna 로 남아 빈 화면이 되는 것 방지
   useEffect(() => {
@@ -679,6 +694,39 @@ export default function App() {
               </RowGroup>
             </div>
 
+            {/* 성경퀴즈대회 — 관리자가 켜면 모든 지체에게 탭이 선다 */}
+            {currentUser.role === "admin" && (
+              <div>
+                <SectionLabel>행사</SectionLabel>
+                <RowGroup>
+                  <Row
+                    icon={<Trophy size={17} />}
+                    title="성경퀴즈대회 열기"
+                    sub="문제를 풀어 보는 탭이 모든 지체에게 생깁니다"
+                    right={
+                      <Switch
+                        checked={quizOn}
+                        onChange={async () => {
+                          const next = !quizOn;
+                          setQuizOn(next); // 눌렀을 때 바로 바뀌게 (저장은 뒤따라간다)
+                          try {
+                            await authFetch("/api/quiz", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ active: next })
+                            });
+                          } catch (err) {
+                            console.error("퀴즈대회 설정 저장 실패:", err);
+                          }
+                        }}
+                        label="성경퀴즈대회 열기"
+                      />
+                    }
+                  />
+                </RowGroup>
+              </div>
+            )}
+
             {/* 꾸미기 — 각자 자기 기기에서 고른다 (다른 분께는 영향이 없다) */}
             <div>
               <SectionLabel>꾸미기</SectionLabel>
@@ -842,6 +890,17 @@ export default function App() {
                 {...tabMotion}
               >
                 <MyMeditations currentUser={currentUser} />
+              </motion.div>
+            )}
+
+            {activeTab === 'quiz' && (
+              <motion.div
+                key="quiz-tab"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+              >
+                <BibleQuizTab />
               </motion.div>
             )}
 

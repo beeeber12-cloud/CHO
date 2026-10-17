@@ -1896,6 +1896,26 @@ async function startServer() {
   // 진행률은 따로 세지 않고 성경통독의 '읽음' 표시를 그대로 읽는다.
   // 통독에서 완료를 누르면 여기 진행률에 바로 반영되고, 두 숫자가 어긋날 일이 없다.
 
+  /**
+   * 성경퀴즈대회 탭을 열어 둘지.
+   * 문제는 앱 안에 들어 있으므로 서버는 **열렸는지 여부 하나만** 들고 있으면 된다.
+   */
+  app.get("/api/quiz", (req: Request, res: Response) => {
+    const db = dbOf(req);
+    res.json({ active: !!db.quiz?.active });
+  });
+
+  app.post("/api/quiz", (req: Request, res: Response) => {
+    const db = dbOf(req);
+    const me = whoIs(req);
+    if (!me || me.role !== "admin") {
+      return res.status(403).json({ error: "관리자만 바꿀 수 있습니다." });
+    }
+    db.quiz = { active: !!req.body?.active };
+    saveDb(db);
+    res.json({ active: db.quiz.active });
+  });
+
   /** 지금 도는 챌린지와 참가자별 진행률. 탭을 그릴지 말지도 여기서 정해진다. */
   app.get("/api/challenges/current", (req: Request, res: Response) => {
     const db = dbOf(req);
