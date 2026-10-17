@@ -69,10 +69,9 @@ function parseQuestion(block) {
   }
   const prompt = promptLines.join(" ").replace(/\s+/g, " ").trim();
 
-  const fixedLine = block.match(/^✏️\s*\*\*수정:\*\*\s*([\s\S]*?)$/m);
-  const fixed = fixedLine ? fixedLine[1].replace(/\s+/g, " ").trim() : undefined;
-
-  return { prompt, choices, answer, proofs: proofsOf(block), fixed };
+  // 원본에서 고친 사유(✏️)는 **일부러 담지 않는다** — 푸는 사람에게는 군더더기다.
+  // 무엇을 왜 고쳤는지는 문제지 md 에 그대로 남아 있다.
+  return { prompt, choices, answer, proofs: proofsOf(block) };
 }
 
 /** 1번 파일 — `## 구역` 으로 나누고 `**n.**` 로 문항을 센다 */
@@ -148,7 +147,6 @@ const emitQ = (id, q, kind) =>
         q.proofs.map((p) => `          { ref: ${j(p.ref)}, text: ${j(p.text)} }`).join(",\n") +
         `\n        ]`
       : null,
-    q.fixed ? `        fixed: ${j(q.fixed)}` : null
   ]
     .filter(Boolean)
     .join(",\n") +
@@ -192,8 +190,6 @@ export interface QuizQuestion {
   ref?: string;
   kind: QuizKind;
   proofs?: QuizProof[];
-  /** 원본 문제지에서 고친 자리 — 왜 고쳤는지 */
-  fixed?: string;
 }
 
 export interface QuizSection {
@@ -249,8 +245,7 @@ console.log("bibleQuiz.ts 썼다");
 for (const def of SEC) {
   const s = n1.find((x) => x.title.includes(def.match));
   const withProof = s.qs.filter((q) => q.proofs.length).length;
-  const fixedN = s.qs.filter((q) => q.fixed).length;
-  console.log(`  ${def.title.padEnd(12)} ${String(s.qs.length).padStart(3)} 문항 · 근거 ${withProof} · 고침 ${fixedN}`);
+  console.log(`  ${def.title.padEnd(12)} ${String(s.qs.length).padStart(3)} 문항 · 근거 ${withProof}`);
 }
 const wp = fill.filter((q) => q.proofs.length).length;
-console.log(`  말씀 빈칸 30   ${String(fill.length).padStart(3)} 문항 · 근거 ${wp} · 고침 ${fill.filter((q) => q.fixed).length}`);
+console.log(`  말씀 빈칸 30   ${String(fill.length).padStart(3)} 문항 · 근거 ${wp}`);

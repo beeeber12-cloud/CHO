@@ -19,8 +19,7 @@ import {
  *  · 단답·빈칸·초성은 머릿속으로 답한 뒤 '정답 보기' 를 누른다 — 받아쓰게 하면
  *    띄어쓰기 하나로 틀렸다고 해 버려서 오히려 공부에 방해가 된다
  *
- * 문항은 교회 문제지를 그대로 옮긴 것이고, 개역개정과 대조해 고친 자리는
- * 문제 아래에 작게 적어 둔다 (`fixed`).
+ * 문항은 교회 문제지를 그대로 옮긴 것이다.
  */
 export default function BibleQuizTab() {
   const [sectionId, setSectionId] = useState(QUIZ_SECTIONS[0].id);
@@ -138,8 +137,7 @@ export default function BibleQuizTab() {
       </div>
 
       <p className="text-2xs text-[#8B9B90] text-center px-4 break-keep leading-relaxed pb-2">
-        문항은 교회 문제지를 그대로 옮겼고, 개역개정 본문과 한 절씩 대조해 고친 자리는
-        문제 아래에 적어 두었습니다.
+        정답 아래에 근거가 되는 성경 본문을 함께 두었습니다.
       </p>
     </div>
   );
@@ -254,11 +252,6 @@ function QuestionCard({
                   </div>
                 ))}
 
-                {q.fixed && (
-                  <p className="mt-1.5 text-2xs text-[#8B9B90] leading-relaxed break-keep px-1">
-                    고친 자리 — {q.fixed}
-                  </p>
-                )}
               </motion.div>
             )}
           </AnimatePresence>
