@@ -36,6 +36,7 @@ import {
 import BibleVersionPicker from "./BibleVersionPicker";
 import { BibleVersionKey, loadSelectedVersions, saveSelectedVersions } from "../lib/bibleVersions";
 import { buildVerseReference } from "../lib/verseRef";
+import { copyText } from "../lib/copyText";
 import { useKeepAwake } from "../lib/keepAwake";
 
 /** "2026-09-04" → "9월 4일 금요일" (저장된 형식이 그대로 화면에 노출되지 않도록) */
@@ -110,6 +111,9 @@ export default function DailyNotice({ currentUser, allUsers, onVerseSelect, onSe
             });
           }
           setPickedVerses(m);
+          // 지난번에 칠해 둔 것이 한 가지 색이면 이번에는 다른 색으로 — 덧칠을 막는다
+          const used = new Set([...m.values()].map((x) => x.color));
+          if (used.size === 1) setHlColor([...used][0] === "yellow" ? "green" : "yellow");
         }
       )
       .catch((e) => console.error("체크한 구절을 불러오지 못했습니다:", e));
@@ -123,6 +127,17 @@ export default function DailyNotice({ currentUser, allUsers, onVerseSelect, onSe
     () => new Map([...pickedVerses].map(([num, m]) => [num, m.color] as const)),
     [pickedVerses]
   );
+
+  /**
+   * **지금 칠하는 색으로** 체크한 구절만.
+   * 묵상 쓰기와 복사는 이것만 가져간다 — 지난번에 칠해 둔 것까지 딸려 오면
+   * "오늘 받은 말씀" 이 아니게 된다 (성경통독 화면과 같은 규칙).
+   */
+  const activeVerses = React.useMemo(() => {
+    const m = new Map<string, Mark>();
+    for (const [num, mark] of pickedVerses) if (mark.color === hlColor) m.set(num, mark);
+    return m;
+  }, [pickedVerses, hlColor]);
 
   /**
    * 아래 막대는 이 화면에서 실제로 뭔가를 눌렀을 때만 올라오고,
@@ -166,10 +181,14 @@ export default function DailyNotice({ currentUser, allUsers, onVerseSelect, onSe
     }
   };
 
-  /** 체크한 것을 모두 지운다 (칠한 색도 함께 사라진다) */
+  /** 지금 칠하는 색으로 체크한 것을 지운다 (지난번에 칠한 것은 그대로 둔다) */
   const clearPickedVerses = () => {
-    const entries = [...pickedVerses.entries()];
-    setPickedVerses(new Map());
+    const entries = [...activeVerses.entries()];
+    setPickedVerses((prev) => {
+      const next = new Map(prev);
+      for (const [num] of entries) next.delete(num);
+      return next;
+    });
     setBarOpen(false);
     if (!currentUser?.id || !noticeRef) return;
     for (const [num, mark] of entries) {
@@ -187,33 +206,14 @@ export default function DailyNotice({ currentUser, allUsers, onVerseSelect, onSe
     }
   };
 
-  /** 형광펜 색을 바꾼다 — 이미 칠해 둔 것도 그 색으로 따라 바뀐다 */
+  /**
+   * 형광펜 색을 바꾼다 — **다음에 체크할 구절**부터 그 색이다.
+   * 이미 칠해 둔 것은 그대로 둔다 (색이 곧 회차 표시다).
+   */
   const changeHighlightColor = (c: HighlightColor) => {
     setHlColor(c);
     setDefaultHighlight(c);
     showBarAwhile(); // 색을 고르는 동안에는 막대가 사라지지 않게 시간을 다시 준다
-    const nums = [...pickedVerses.keys()];
-    if (nums.length === 0) return;
-    setPickedVerses((prev) => {
-      const next = new Map(prev);
-      for (const num of nums) {
-        const had = next.get(num);
-        if (had) next.set(num, { ...had, color: c });
-      }
-      return next;
-    });
-    if (!currentUser?.id || !noticeRef) return;
-    fetch("/api/saved-verses/color", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        userId: currentUser.id,
-        book: noticeRef.book,
-        chapter: noticeRef.chapter,
-        color: c,
-        verseNums: nums.map(Number)
-      })
-    }).catch((e) => console.error("형광펜 색 저장 실패:", e));
   };
 
   /**
@@ -249,7 +249,7 @@ export default function DailyNotice({ currentUser, allUsers, onVerseSelect, onSe
 
   /** 고른 구절을 "3 본문..." 형태로, 번호 순서대로 이어붙인다. */
   const buildPickedText = (): string =>
-    [...pickedVerses.entries()]
+    [...activeVerses.entries()]
       .sort((a, b) => Number(a[0]) - Number(b[0]))
       .map(([num, m]) => `${num} ${m.text}`)
       .join("\n");
@@ -277,6 +277,13 @@ export default function DailyNotice({ currentUser, allUsers, onVerseSelect, onSe
   const noticeBoxRef = useRef<HTMLDivElement>(null);
   // (번역본을 하나 더 얹으면 위에 쌓인 높이가 달라지므로 그때 다시 잰다)
   useFillHeight(noticeBoxRef, readerRef, [notice?.id, noticeVersions.length, loading]);
+  /** 체크한 구절을 "요한복음 3장 16절" + 본문 꼴로 복사판에 담는다 */
+  const copyPicked = async (): Promise<boolean> => {
+    if (!notice || activeVerses.size === 0) return false;
+    const ref = buildVerseReference(notice.verseTitle, activeVerses.keys());
+    return copyText(`${ref}\n\n${buildPickedText()}`);
+  };
+
   const alignReader = (e?: React.MouseEvent) => {
     const hit = e?.target as HTMLElement | undefined;
     if (hit?.closest?.("button, a, input, select, textarea, label, .fixed")) return;
@@ -526,7 +533,7 @@ export default function DailyNotice({ currentUser, allUsers, onVerseSelect, onSe
     if (!notice || !onSelectVerseForMeditation) return;
     const picked = buildPickedText();
     // 장까지 함께 남긴다 ("마가복음 1장 3,5절")
-    const ref = buildVerseReference(notice.verseTitle, pickedVerses.keys());
+    const ref = buildVerseReference(notice.verseTitle, activeVerses.keys());
     // 지금 보고 있는 번역본을 그대로 넘긴다
     onSelectVerseForMeditation(ref, picked || (noticePanes[0]?.text || notice.verseText).slice(0, 200));
   };
@@ -877,11 +884,12 @@ export default function DailyNotice({ currentUser, allUsers, onVerseSelect, onSe
               {/* 고른 구절이 있는 동안 화면 아래에 떠 있는 막대 */}
               {onSelectVerseForMeditation && (
                 <PickedVerseBar
-                  count={barOpen ? pickedVerses.size : 0}
+                  count={barOpen ? activeVerses.size : 0}
                   color={hlColor}
                   onColor={changeHighlightColor}
                   onClear={clearPickedVerses}
                   onWrite={writeWithPicked}
+                  onCopy={copyPicked}
                 />
               )}
 
@@ -905,7 +913,7 @@ export default function DailyNotice({ currentUser, allUsers, onVerseSelect, onSe
               {onSelectVerseForMeditation && (
                 <div className="mt-4 pt-3 border-t border-[#E3E9E2] flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-xs sm:text-sm text-[#6F8377] font-medium">
-                    {pickedVerses.size > 0 ? "체크한 구절이 있습니다" : "마음에 닿은 구절을 눌러보세요"}
+                    {activeVerses.size > 0 ? "체크한 구절이 있습니다" : "마음에 닿은 구절을 눌러보세요"}
                   </span>
                   <button
                     type="button"
@@ -913,8 +921,8 @@ export default function DailyNotice({ currentUser, allUsers, onVerseSelect, onSe
                     className="grad-forest flex items-center gap-1.5 text-xs font-bold text-white px-3.5 py-2 rounded-3xl transition cursor-pointer whitespace-nowrap hover:brightness-110"
                   >
                     <Send size={13} />
-                    {pickedVerses.size > 0
-                      ? `체크한 ${pickedVerses.size}구절로 묵상 쓰기`
+                    {activeVerses.size > 0
+                      ? `체크한 ${activeVerses.size}구절로 묵상 쓰기`
                       : "이 말씀으로 묵상 쓰기"}
                   </button>
                 </div>

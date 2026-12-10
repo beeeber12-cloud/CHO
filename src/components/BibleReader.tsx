@@ -20,6 +20,7 @@ import RjIntro, { rjIntroSeen } from "./RjIntro";
 import { volumeOfBook, volumeColor } from "../data/readingJesusVolumes";
 import { BibleVersionKey, loadSelectedVersions, saveSelectedVersions, versionsQueryParam, BIBLE_VERSIONS } from "../lib/bibleVersions";
 import { buildVerseReference } from "../lib/verseRef";
+import { copyText } from "../lib/copyText";
 import { useSwipe } from "../lib/useSwipe";
 import { useFillHeight } from "../lib/useFillHeight";
 import { useKeepAwake } from "../lib/keepAwake";
@@ -169,6 +170,8 @@ export default function BibleReader({ currentUser, onSelectVerseForMeditation, i
    */
   type Mark = { text: string; color: HighlightColor };
   const [savedMarks, setSavedMarks] = useState<Map<string, Mark>>(new Map());
+  /** 체크해 둔 구절을 서버에서 다 받아 왔는가 (자동 색 바꾸기가 이걸 기다린다) */
+  const [marksLoaded, setMarksLoaded] = useState(false);
   const markKey = (book: string, chapter: number, num: string | number) =>
     `${book}|${chapter}|${num}`;
 
@@ -210,6 +213,36 @@ export default function BibleReader({ currentUser, onSelectVerseForMeditation, i
     [pickedVerses]
   );
 
+  /**
+   * **지금 칠하는 색으로** 체크한 구절만.
+   *
+   * 묵상 쓰기와 복사는 이것만 가져간다. 두 번째로 읽을 때 지난번에 칠해 둔 것까지
+   * 딸려 오면 "이번에 받은 말씀" 이 아니게 된다 — 1회독은 노랑, 2회독은 초록처럼
+   * **색으로 회차를 가른다.**
+   */
+  const activeVerses = React.useMemo(() => {
+    const m = new Map<string, Mark>();
+    for (const [num, mark] of pickedVerses) if (mark.color === hlColor) m.set(num, mark);
+    return m;
+  }, [pickedVerses, hlColor]);
+
+  /**
+   * 이미 칠해 둔 장에 **다시 들어오면 색을 바꿔 준다.**
+   * 지난번에 노랑으로 읽었으면 이번에는 초록으로 — 손으로 바꾸게 두면 그냥 덧칠하게 된다.
+   * 이미 두 색이 섞여 있으면 어느 쪽이 '이번' 인지 알 수 없으므로 건드리지 않는다.
+   */
+  const autoColorKey = useRef<string>("");
+  useEffect(() => {
+    if (!marksLoaded) return;
+    const key = `${selectedBook.name}|${selectedChapter}`;
+    if (autoColorKey.current === key) return; // 한 장에 한 번만
+    autoColorKey.current = key;
+    const used = new Set([...pickedVerses.values()].map((m) => m.color));
+    if (used.size !== 1) return;
+    const was = [...used][0];
+    setHlColor(was === "yellow" ? "green" : "yellow");
+  }, [marksLoaded, selectedBook.name, selectedChapter, pickedVerses]);
+
   // 내가 체크해 둔 구절을 한 번 받아 둔다 (장을 옮겨 다녀도 다시 받지 않는다)
   useEffect(() => {
     if (!currentUser?.id) return;
@@ -228,9 +261,13 @@ export default function BibleReader({ currentUser, onSelectVerseForMeditation, i
             });
           }
           setSavedMarks(m);
+          setMarksLoaded(true);
         }
       )
-      .catch((e) => console.error("체크한 구절을 불러오지 못했습니다:", e));
+      .catch((e) => {
+        console.error("체크한 구절을 불러오지 못했습니다:", e);
+        if (alive) setMarksLoaded(true); // 못 받아 왔어도 색 바꾸기는 돌아야 한다
+      });
     return () => {
       alive = false;
     };
@@ -264,9 +301,9 @@ export default function BibleReader({ currentUser, onSelectVerseForMeditation, i
     }
   };
 
-  /** 이 장에서 체크한 것을 모두 지운다 (칠한 색도 함께 사라진다) */
+  /** 지금 칠하는 색으로 체크한 것을 지운다 (지난 회차에 칠한 것은 그대로 둔다) */
   const clearPickedVerses = () => {
-    const entries = [...pickedVerses.entries()];
+    const entries = [...activeVerses.entries()];
     setSavedMarks((prev) => {
       const next = new Map(prev);
       for (const [num] of entries) next.delete(markKey(selectedBook.name, selectedChapter, num));
@@ -289,39 +326,20 @@ export default function BibleReader({ currentUser, onSelectVerseForMeditation, i
     }
   };
 
-  /** 형광펜 색을 바꾼다 — 이 장에 이미 칠해 둔 것도 그 색으로 따라 바뀐다 */
+  /**
+   * 형광펜 색을 바꾼다 — **다음에 체크할 구절**부터 그 색이다.
+   * 이미 칠해 둔 것은 그대로 둔다. 색이 곧 회차 표시라, 덧칠해 버리면
+   * 1회독과 2회독을 가를 수가 없다.
+   */
   const changeHighlightColor = (c: HighlightColor) => {
     setHlColor(c);
     setDefaultHighlight(c);
     showBarAwhile(); // 색을 고르는 동안에는 막대가 사라지지 않게 시간을 다시 준다
-    const nums = [...pickedVerses.keys()];
-    if (nums.length === 0) return;
-    setSavedMarks((prev) => {
-      const next = new Map(prev);
-      for (const num of nums) {
-        const key = markKey(selectedBook.name, selectedChapter, num);
-        const had = next.get(key);
-        if (had) next.set(key, { ...had, color: c });
-      }
-      return next;
-    });
-    if (!currentUser?.id) return;
-    fetch("/api/saved-verses/color", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        userId: currentUser.id,
-        book: selectedBook.name,
-        chapter: selectedChapter,
-        color: c,
-        verseNums: nums.map(Number)
-      })
-    }).catch((e) => console.error("형광펜 색 저장 실패:", e));
   };
 
   /** 고른 구절을 "3 본문..." 형태로, 번호 순서대로 이어붙인다. */
   const buildPickedText = (): string =>
-    [...pickedVerses.entries()]
+    [...activeVerses.entries()]
       .sort((a, b) => Number(a[0]) - Number(b[0]))
       .map(([num, m]) => `${num} ${m.text}`)
       .join("\n");
@@ -845,6 +863,13 @@ export default function BibleReader({ currentUser, onSelectVerseForMeditation, i
    *  ② 팝업(.fixed) 안을 누른 경우 — 뒤쪽 화면이 움직이면 안 된다
    * 이미 맞아 있으면 아무것도 하지 않는다 (절을 고를 때마다 화면이 움직이면 성가시다).
    */
+  /** 체크한 구절을 "요한복음 3장 16절" + 본문 꼴로 복사판에 담는다 */
+  const copyPicked = async (): Promise<boolean> => {
+    if (!result || activeVerses.size === 0) return false;
+    const refs = buildVerseReference(result.reference, activeVerses.keys());
+    return copyText(`${refs}\n\n${buildPickedText()}`);
+  };
+
   const alignReader = (e?: React.MouseEvent) => {
     const hit = e?.target as HTMLElement | undefined;
     if (hit?.closest?.("button, a, input, select, textarea, label, .fixed")) return;
@@ -862,7 +887,7 @@ export default function BibleReader({ currentUser, onSelectVerseForMeditation, i
     if (!result || !onSelectVerseForMeditation) return;
     const picked = buildPickedText();
     // 장까지 함께 남긴다 ("마가복음 1장 3,5절")
-    const refs = buildVerseReference(result.reference, pickedVerses.keys());
+    const refs = buildVerseReference(result.reference, activeVerses.keys());
     // 지금 보고 있는 번역본을 그대로 넘긴다
     onSelectVerseForMeditation(refs, picked || (versionPanes[0]?.text || result.text).slice(0, 200));
   };
@@ -1252,11 +1277,12 @@ export default function BibleReader({ currentUser, onSelectVerseForMeditation, i
               {/* 고른 구절이 있는 동안 화면 아래에 떠 있는 막대 */}
               {onSelectVerseForMeditation && (
                 <PickedVerseBar
-                  count={barOpen ? pickedVerses.size : 0}
+                  count={barOpen ? activeVerses.size : 0}
                   color={hlColor}
                   onColor={changeHighlightColor}
                   onClear={clearPickedVerses}
                   onWrite={writeWithPicked}
+                  onCopy={copyPicked}
                 />
               )}
 
@@ -1331,8 +1357,8 @@ export default function BibleReader({ currentUser, onSelectVerseForMeditation, i
                     >
                       <Send size={14} />
                       <span>
-                        {pickedVerses.size > 0
-                          ? `체크한 ${pickedVerses.size}구절로 묵상 쓰기`
+                        {activeVerses.size > 0
+                          ? `체크한 ${activeVerses.size}구절로 묵상 쓰기`
                           : "이 말씀으로 내 묵상 쓰기"}
                       </span>
                     </button>
