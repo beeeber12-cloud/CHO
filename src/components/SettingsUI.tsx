@@ -13,14 +13,18 @@ import ModalPortal from "./ModalPortal";
 
 export function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-2xs font-bold text-[#6F8377] tracking-[0.08em] mb-2.5 ml-1.5">
+    // 2026-12-20 레이아웃 B — 다른 탭의 '내가 쓴 글' 처럼 짙고 굵은 소제목
+    <p className="text-sm font-extrabold text-[#0C3B2E] mb-2 px-0.5">
       {children}
     </p>
   );
 }
 
 export function RowGroup({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col gap-2">{children}</div>;
+  // 2026-12-20 레이아웃 B — 한 묶음을 둥근 상자 하나에 담고 줄 사이는 가는 선으로 (아이폰 설정처럼)
+  return (
+    <div className="bg-[#F9F9F9] rounded-[20px] overflow-hidden divide-y divide-[var(--u-line,#E3E9E2)]">{children}</div>
+  );
 }
 
 interface RowProps {
@@ -52,21 +56,21 @@ export function Row({
   const body = (
     <>
       <span
-        className={`w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0 ${
-          danger ? "bg-[#FBE6E4] text-[#B3261E]" : "bg-[#D2DDD3] text-[#4A6B57]"
+        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+          danger ? "bg-[#FBE6E4] text-[#B3261E]" : "bg-[#E8F0E9] text-[#4A6B57]"
         }`}
       >
         {icon}
       </span>
       <span className="flex-1 min-w-0 text-left">
         <span
-          className={`block text-sm font-semibold truncate ${
+          className={`block text-sm font-bold truncate ${
             danger ? "text-[#B3261E]" : "text-[#14261E]"
           }`}
         >
           {title}
         </span>
-        {sub && <span className="block text-2xs text-[#6F8377] mt-px">{sub}</span>}
+        {sub && <span className="block text-2xs text-[#6F8377] mt-0.5 leading-relaxed">{sub}</span>}
       </span>
       {badge && (
         <span className="text-2xs font-bold text-[#4A3600] bg-[#FFBA00] px-2 py-0.5 rounded-full shrink-0">
@@ -74,12 +78,12 @@ export function Row({
         </span>
       )}
       {right}
-      {showChevron && <ChevronRight size={17} className="text-[#6F8377] shrink-0" />}
+      {showChevron && <ChevronRight size={17} className="text-[#A8B3A9] shrink-0" />}
     </>
   );
 
   const cls =
-    "w-full flex items-center gap-3 p-3 bg-[#F9F9F9] rounded-[18px] transition hover:bg-[#F0F0F0]";
+    "w-full flex items-center gap-3 px-4 py-3.5 transition hover:bg-black/[0.025]";
 
   if (onClick) {
     return (
@@ -120,7 +124,7 @@ export function Switch({
       disabled={disabled}
       onClick={onChange}
       className={`relative w-[42px] h-[25px] rounded-full shrink-0 transition cursor-pointer disabled:opacity-50 ${
-        checked ? "bg-[#4A6B57]" : "bg-[#D8DED9]"
+        checked ? "bg-[#6DCCB0]" : "bg-[#E3E9E2]"
       }`}
     >
       <span

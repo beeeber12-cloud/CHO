@@ -452,90 +452,80 @@ export default function MyMeditations({ currentUser }: MyMeditationsProps) {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Page title — 다른 탭과 같은 자리, 같은 형식 */}
-      <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-[#0C3B2E]">나의 기록</h2>
-        <p className="text-xs sm:text-sm text-[#6F8377] mt-0.5">{currentUser.name}님의 나눔 발자취</p>
+      {/*
+        2026-12-20 레이아웃 B — 프로필 줄 → 글 종류 칩 → 좌우 두 장 → 내가 쓴 글.
+        누르는 자리와 하는 일은 예전 그대로다:
+          칩 → setRecordTypeFilter / 왼쪽 짙은 장 → 내 나눔 목표 창 / 오른쪽 민트 장 → 말씀 체크리스트 창
+      */}
+      <div className="flex items-center gap-3.5 px-0.5">
+        {/* 이름 동그라미 — 머리띠의 이름 동그라미와 같은 포인트 색 */}
+        <span className="w-14 h-14 rounded-full bg-[#FFBA00] text-white flex items-center justify-center text-xl font-extrabold shrink-0">
+          {currentUser.name.slice(0, 1)}
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-xl font-extrabold text-[#0C3B2E] truncate">{currentUser.name} 님</h2>
+          <p className="text-xs font-semibold text-[#8C8799] mt-0.5">나의 나눔 발자취</p>
+        </div>
       </div>
 
-      {/* 말씀 체크리스트 · 내 나눔 목표 — 시안의 .nav-card (플레인 행 두 개, 아이콘+글+꺾쇠) */}
-      <div className="bg-[#F9F9F9] rounded-3xl sm:rounded-[32px] px-3 sm:px-4">
-        <button
-          type="button"
-          onClick={openSavedVerses}
-          className="w-full flex items-center gap-3 py-3.5 text-left cursor-pointer"
-        >
-          <span className="w-9 h-9 rounded-full bg-[#D2DDD3] text-[#4A6B57] flex items-center justify-center shrink-0">
-            <Check size={17} />
-          </span>
-          <span className="flex-1 min-w-0">
-            <span className="block text-sm font-bold text-[#0C3B2E]">말씀 체크리스트</span>
-            <span className="block text-2xs text-[#6F8377] mt-0.5">읽다가 체크해 둔 구절 {savedVerses.length}개</span>
-          </span>
-          <ChevronRight size={17} className="text-[#6F8377] shrink-0" />
-        </button>
+      {/* 글 종류 칩 */}
+      <div className="flex items-center gap-2">
+        {([
+          { key: "meditation" as RecordTypeFilter, label: "말씀 묵상", count: totalWritten },
+          { key: "gratitude" as RecordTypeFilter, label: "감사 칭찬", count: totalGratitudes }
+        ]).map((c) => {
+          const on = recordTypeFilter === c.key;
+          return (
+            <button
+              key={c.key}
+              onClick={() => setRecordTypeFilter(c.key)}
+              className={`px-3.5 py-1.5 rounded-full border-[1.5px] text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+                on ? "bg-[#6DCCB0] border-[#6DCCB0] text-white" : "border-[#D9D6E0] text-[#0C3B2E] hover:bg-[#F5F5F5]"
+              }`}
+            >
+              {c.label} <span className="tabular-nums">{c.count}</span>
+            </button>
+          );
+        })}
+      </div>
 
+      {/* 좌우 두 장 — 오늘말씀·묵상일기의 두 장과 같은 꼴 */}
+      <div className="grid grid-cols-2 gap-3">
+        {/* 왼쪽: 이번 달 나눔 목표 → 누르면 '내 나눔 목표' 창 */}
         <button
           type="button"
           onClick={() => setShowGoalModal(true)}
-          className="w-full flex items-center gap-3 py-3.5 text-left cursor-pointer border-t border-[#F0F0F0]"
+          className="text-left rounded-[20px] bg-[#231E32] text-white p-4 min-h-[128px] flex flex-col cursor-pointer transition hover:brightness-110"
         >
-          <span className="w-9 h-9 rounded-full bg-[#D2DDD3] text-[#4A6B57] flex items-center justify-center shrink-0">
-            <Target size={16} />
+          <span className="flex items-center justify-between gap-1 text-2xs font-bold text-white/60">
+            이번 달 묵상
+            <Target size={13} className="shrink-0" />
           </span>
-          <span className="flex-1 min-w-0">
-            <span className="block text-sm font-bold text-[#0C3B2E]">내 나눔 목표</span>
-            <span className="block text-2xs text-[#6F8377] mt-0.5">
-              이번 달 묵상 {monthMeditations}/{medTarget}회 · 감사 {monthGratitudes}/{gratTarget}회
-              {hasPrevMonth ? ` (지난달 묵상 ${prevMonthMeditations}회·감사 ${prevMonthGratitudes}회)` : ""}
-            </span>
+          <span className="mt-auto flex items-baseline">
+            <span className="text-[34px] font-black leading-none tabular-nums">{monthMeditations}</span>
+            <span className="text-sm font-bold text-white/50 tabular-nums">/{medTarget}</span>
           </span>
-          <ChevronRight size={17} className="text-[#6F8377] shrink-0" />
+          <span className="mt-2.5 block bg-white/15 rounded-full h-1.5 overflow-hidden">
+            <span className="block bg-[#6DCCB0] h-full rounded-full transition-all duration-500" style={{ width: `${Math.max(2, medPct)}%` }} />
+          </span>
+          <span className="mt-1.5 text-2xs font-semibold text-white/50 tabular-nums">
+            감사 {monthGratitudes}/{gratTarget}
+          </span>
         </button>
-      </div>
 
-      {/* Filter and Search controls */}
-      <div className="bg-[#F9F9F9] rounded-[32px] p-4 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          {/* Keyword Search */}
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-3.5 text-[#6F8377]" size={16} />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="내 기록 내용 및 구절 검색..."
-              className="w-full pl-9 pr-4 py-2.5 bg-white rounded-3xl focus:outline-none focus:ring-2 focus:ring-[#4A6B57] text-[#14261E] text-xs font-semibold"
-            />
-          </div>
-
-        </div>
-
-        {/* Record Type Category Pills — 좁은 화면에서도 세 칩이 한 줄에 들어가야 한다 */}
-        <div className="flex gap-1 border-t border-[#F0F0F0] pt-3 text-xs font-bold">
-          <button
-            onClick={() => setRecordTypeFilter('meditation')}
-            className={`flex-1 px-1.5 py-1.5 rounded-3xl transition cursor-pointer flex items-center justify-center gap-1 ${
-              recordTypeFilter === 'meditation'
-                ? "grad-forest text-white"
-                : "bg-white text-[#6F8377] hover:text-[#0C3B2E]"
-            }`}
-          >
-            <span className="whitespace-nowrap">말씀 묵상</span>
-            <span className="text-2xs bg-white/20 px-1.5 py-0.2 rounded-full">{totalWritten}</span>
-          </button>
-          <button
-            onClick={() => setRecordTypeFilter('gratitude')}
-            className={`flex-1 px-1.5 py-1.5 rounded-3xl transition cursor-pointer flex items-center justify-center gap-1 ${
-              recordTypeFilter === 'gratitude'
-                ? "grad-forest text-white"
-                : "bg-white text-[#6F8377] hover:text-[#072A20]"
-            }`}
-          >
-            <span className="whitespace-nowrap">감사 칭찬</span>
-            <span className="text-2xs bg-white/20 px-1.5 py-0.2 rounded-full">{totalGratitudes}</span>
-          </button>
-        </div>
+        {/* 오른쪽: 말씀 체크리스트 → 누르면 체크해 둔 구절 창 */}
+        <button
+          type="button"
+          onClick={openSavedVerses}
+          className="text-left rounded-[20px] bg-[#E3F5EF] p-4 min-h-[128px] flex flex-col cursor-pointer transition hover:brightness-[0.98]"
+        >
+          <span className="text-2xs font-bold text-[#231E32]/60">체크한 구절</span>
+          <span className="mt-auto text-[38px] leading-none font-black text-[#2E9C7D] tabular-nums">{savedVerses.length}</span>
+          <span className="flex items-center gap-0.5 text-xs font-bold text-[#2E9C7D] mt-1.5">
+            다시 보기
+            <ChevronRight size={13} />
+          </span>
+        </button>
       </div>
 
       {/* Editing Form Container for Meditations */}
@@ -628,7 +618,18 @@ export default function MyMeditations({ currentUser }: MyMeditationsProps) {
 
       {/* Unified Records List */}
       <div>
-        <p className="text-2xs font-bold text-[#6F8377] tracking-wider mb-2.5 ml-1.5">내가 쓴 글</p>
+        {/* 제목 + 검색 (검색은 예전 그대로 — 내용·구절로 찾는다) */}
+        <h3 className="text-lg font-extrabold text-[#0C3B2E] px-0.5">내가 쓴 글</h3>
+        <div className="relative mt-2.5 mb-3">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8C8799]" size={15} />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="내 기록 내용 및 구절 검색..."
+            className="w-full pl-9 pr-4 py-2.5 bg-white border-[1.5px] border-[#EEEBF2] rounded-full focus:outline-none focus:border-[#6DCCB0] text-[#14261E] text-xs font-semibold"
+          />
+        </div>
         <div className="space-y-3">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-12">
@@ -636,7 +637,7 @@ export default function MyMeditations({ currentUser }: MyMeditationsProps) {
             <p className="text-xs text-[#6F8377]">내 영성 기록을 불러오고 있습니다...</p>
           </div>
         ) : combinedItems.length > 0 ? (
-          combinedItems.map((item) => {
+          combinedItems.map((item, itemIndex) => {
             if (item.type === 'meditation') {
               const med = item.data;
               const hasLiked = med.likes.includes(currentUser.id);
@@ -648,15 +649,12 @@ export default function MyMeditations({ currentUser }: MyMeditationsProps) {
                   layout
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-[#F9F9F9] rounded-[22px] p-5 space-y-2.5 transition-colors"
+                  className={`${itemIndex % 2 ? "bg-[#E8F0E9]" : "bg-[#F9F9F9]"} rounded-[22px] p-5 space-y-2.5 transition-colors`}
                 >
                   <div className="flex justify-between items-start">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 bg-[#D2DDD3] text-[#4A6B57] font-bold rounded-full flex items-center justify-center text-xs shrink-0">
-                        {currentUser.name.slice(-1)}
-                      </div>
                       <div>
-                        <span className="font-bold text-[#0C3B2E] text-xs block">{currentUser.name}</span>
+                        <span className="font-bold text-[#14261E] text-[0.97rem] leading-[1.3] block">{currentUser.name}</span>
                         <div className="flex items-center gap-1 text-2xs text-[#6F8377] mt-0.5 font-medium">
                           <Clock size={10} />
                           <span>{med.date} {new Date(med.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
@@ -815,16 +813,13 @@ export default function MyMeditations({ currentUser }: MyMeditationsProps) {
                   layout
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-[#F9F9F9] rounded-[32px] p-5 space-y-4 transition-colors"
+                  className={`${itemIndex % 2 ? "bg-[#E8F0E9]" : "bg-[#F9F9F9]"} rounded-[22px] p-5 space-y-4 transition-colors`}
                 >
                   <div className="flex justify-between items-start">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 bg-[#D2DDD3] text-[#4A6B57] font-bold rounded-full flex items-center justify-center text-xs shrink-0">
-                        <HeartHandshake size={16} />
-                      </div>
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-[#0C3B2E] text-xs">
+                          <span className="font-bold text-[#14261E] text-[0.97rem] leading-[1.3]">
                             {grat.isAnonymous ? "익명 (감사 지체)" : currentUser.name}
                           </span>
                           <span className="bg-white text-[#0C3B2E] text-2xs font-black px-2 py-0.5 rounded-full flex items-center gap-1">

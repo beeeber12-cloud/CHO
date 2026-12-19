@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Notice, User } from "../types";
-import { BookOpen, Check, Edit3, Plus, UserCheck, HelpCircle, Loader, Sparkles, Send, ChevronRight, Settings, Trash2 } from "lucide-react";
+import { Check, Edit3, Plus, HelpCircle, Loader, Sparkles, Send, ChevronRight, Settings, Trash2 } from "lucide-react";
 import { SettingModal } from "./SettingsUI";
 import ReadingJesusScheduleForm from "./ReadingJesusScheduleForm";
 import {
@@ -551,60 +551,44 @@ export default function DailyNotice({ currentUser, allUsers, onVerseSelect, onSe
   return (
     // 화면 어디를 눌러도 말씀이 화면에 맞춰진다 (버튼·팝업은 제외 — alignReader 참고)
     <div onClick={alignReader}>
-      <div className="flex flex-wrap justify-between items-start gap-2 mb-3.5">
-        <div className="min-w-0">
-          <h3 className="font-bold text-[#0C3B2E] text-xl sm:text-2xl">
-            {/* 공동체가 리딩지저스 통독표로 도는 중이면 제목에 그렇게 적는다 */}
-            {plannerActive && planTableInfo ? `${planTableInfo.short} 오늘의 말씀` : "오늘의 말씀"}
-          </h3>
-          <p className="text-xs sm:text-sm text-[#6F8377] mt-0.5">
+      {/*
+        2026-12-20 레이아웃 B (Downloads/CHO_레이아웃시안/B_민트레드다크 ①) —
+        작은 날짜 줄 + 큰 두 줄 제목. 관리자용 '오늘의 말씀 설정' 은 날짜 줄 오른쪽 작은 알약 단추로
+        (누르면 예전과 같은 설정 창이 열린다).
+      */}
+      <div className="mb-4">
+        <div className="flex items-center justify-between gap-2 min-h-[28px]">
+          <p className="text-xs sm:text-sm font-bold text-[#6F8377] truncate">
+            {/* 공동체가 통독표로 도는 중이면 그 이름을 앞에 붙인다 */}
+            {plannerActive && planTableInfo ? `${planTableInfo.short} · ` : ""}
             {notice ? formatKoreanDate(notice.date) : "매일 아침 새 말씀이 공지됩니다"}
           </p>
-        </div>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          {onVerseSelect && notice && (
+          {currentUser.role === "admin" && (
             <button
-              onClick={() => onVerseSelect(notice.verseTitle)}
-              className="flex items-center gap-1 text-xs text-[#0C3B2E] bg-[#F9F9F9] hover:bg-[#F0F0F0] px-2.5 py-1.5 rounded-3xl font-bold cursor-pointer transition whitespace-nowrap"
+              type="button"
+              onClick={() => setShowPlannerConfig(true)}
+              className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full border-[1.5px] border-[#D9D6E0] text-2xs font-bold text-[#0C3B2E] hover:bg-[#F5F5F5] transition cursor-pointer"
             >
-              <BookOpen size={13} className="text-[#195C50]" />
-              <span>성경통독에서 보기</span>
+              <Settings size={12} />
+              말씀 설정
+              <span className="text-[#6F8377] font-semibold">· 자동 {plannerActive ? "켜짐" : "꺼짐"}</span>
             </button>
           )}
-          {/* 말씀 수정·자동 공지 설정은 아래 '오늘의 말씀 설정' 한 창에서 다 한다 */}
         </div>
+        <h3 className="mt-1.5 font-extrabold text-[#0C3B2E] text-[26px] leading-[1.28] tracking-[-0.02em] break-keep">
+          {notice ? (
+            <>
+              오늘 함께 읽을
+              <br />
+              말씀이에요
+            </>
+          ) : plannerActive && planTableInfo ? (
+            `${planTableInfo.short} 오늘의 말씀`
+          ) : (
+            "오늘의 말씀"
+          )}
+        </h3>
       </div>
-
-      {/* 오늘의 말씀 설정 — 말씀 수정과 자동 공지를 한 창에서 다 한다 */}
-      {currentUser.role === "admin" && (
-        <button
-          type="button"
-          onClick={() => setShowPlannerConfig(true)}
-          className="w-full flex items-center gap-3 mb-4 p-3.5 bg-[#F9F9F9] hover:bg-[#F0F0F0] rounded-3xl transition cursor-pointer text-left"
-        >
-          <span className="flex-1 min-w-0">
-            <span className="flex items-center gap-1.5 min-w-0">
-              <span className="text-sm font-bold text-[#14261E] truncate">오늘의 말씀 설정</span>
-              {plannerActive ? (
-                <span className="shrink-0 bg-[#D2DDD3] text-[#0C3B2E] text-2xs px-2 py-0.5 rounded-full font-bold">
-                  자동 공지 켜짐
-                </span>
-              ) : (
-                <span className="shrink-0 bg-[#EDEDED] text-[#6F8377] text-2xs px-2 py-0.5 rounded-full font-bold">
-                  자동 공지 꺼짐
-                </span>
-              )}
-            </span>
-            <span className="block text-2xs text-[#6F8377] mt-0.5 truncate">
-              말씀 수정 · {planTableInfo ? planTableInfo.goalTitle : "한 장씩 자동 공지"}
-            </span>
-          </span>
-          <span className="w-9 h-9 rounded-full bg-white text-[#4A6B57] flex items-center justify-center shrink-0">
-            <Settings size={17} />
-          </span>
-        </button>
-      )}
 
       {/* 오늘의 말씀 설정 창 */}
       {currentUser.role === "admin" && (
@@ -849,25 +833,88 @@ export default function DailyNotice({ currentUser, allUsers, onVerseSelect, onSe
             animate={{ opacity: 1 }}
             className="space-y-3 sm:space-y-4"
           >
-            {/* 말씀 카드 — 바깥 카드와 같은 흰색이라, 모바일에서는 좌우 여백을 없애
-                본문이 화면을 최대한 넓게 쓰도록 한다 (겹쳐 있던 안쪽 여백 제거) */}
-            {/* 화면을 맞출 기준점 — 여기가 화면 맨 위로 오면 말씀이 가장 넓게 보인다 */}
+            {/*
+              카드 두 장 (시안의 상품 카드 자리) — 둘 다 **원래 있던 기능**이다.
+              · 민트: 오늘 읽을 장을 크게 + n명 읽음 → 누르면 읽은 사람 이름 (예전 '읽음 체크: n명' 단추)
+              · 크림: 오늘 말씀 읽음 체크 → 누르면 읽음 체크 (예전 아래쪽 '오늘 말씀 읽었습니다' 단추)
+            */}
+            {(() => {
+              const m = notice.verseTitle.match(/^(.+?)\s*(\d+)\s*장$/);
+              return (
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowReaders((v) => !v)}
+                    aria-expanded={showReaders}
+                    className="text-left rounded-[20px] bg-[#E3F5EF] p-4 min-h-[128px] flex flex-col cursor-pointer transition hover:brightness-[0.98]"
+                  >
+                    {m ? (
+                      <span className="mt-auto text-[38px] leading-none font-black text-[#2E9C7D] tracking-tight">
+                        {m[2]}
+                        <span className="text-sm font-extrabold ml-0.5">장</span>
+                      </span>
+                    ) : null}
+                    <span className={`block font-extrabold text-[#231E32] break-keep ${m ? "text-sm mt-2" : "mt-auto text-base"}`}>
+                      {m ? m[1] : notice.verseTitle}
+                    </span>
+                    <span className="flex items-center gap-0.5 text-xs font-bold text-[#2E9C7D] mt-0.5">
+                      {notice.readBy.length}명 읽음
+                      <ChevronRight size={13} className={`transition-transform ${showReaders ? "rotate-90" : ""}`} />
+                    </span>
+                    {/* 누르면 바로 아래에 읽은 사람 이름이 펼쳐진다 (따로 뜨던 상자는 뺐다) */}
+                    {showReaders && notice.readBy.length > 0 && (
+                      <span className="block text-2xs font-semibold text-[#231E32]/70 mt-1 leading-relaxed break-keep">
+                        {readersNames}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleToggleRead}
+                    aria-pressed={hasRead}
+                    className={`relative text-left rounded-[20px] p-4 min-h-[128px] flex flex-col cursor-pointer transition ${
+                      hasRead ? "bg-[#231E32] text-white" : "bg-[#F8F1E4] text-[#231E32] hover:brightness-[0.98]"
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center ${
+                        hasRead ? "bg-[#6DCCB0] text-white" : "bg-white/80 text-[#BDB8C7]"
+                      }`}
+                    >
+                      <Check size={16} strokeWidth={3} />
+                    </span>
+                    <span className="mt-auto text-sm font-extrabold break-keep">
+                      {hasRead ? "오늘 말씀 읽기 완료!" : "오늘 말씀 읽었습니다"}
+                    </span>
+                    <span className={`text-xs font-bold mt-0.5 ${hasRead ? "text-[#6DCCB0]" : "text-[#8C8799]"}`}>
+                      {hasRead ? "체크했어요" : "누르면 읽음 체크"}
+                    </span>
+                  </button>
+                </div>
+              );
+            })()}
+
+            {/* 화면을 맞출 기준점 — 번역본 칩 줄부터 화면 맨 위로 온다 */}
             <div ref={readerRef} className="scroll-mt-4" />
 
-            <div className="scripture-font py-3.5">
-              {/* 성경·장 — 예전에는 날짜 옆 작은 회색 글씨에 묻혀 있었다.
-                  오늘 어디를 읽는지가 이 화면에서 가장 먼저 보여야 할 것이라 본문 머리로 올려 키웠다. */}
-              {notice?.verseTitle && (
-                <h4 className="text-lg sm:text-xl font-bold text-[#0C3B2E] break-keep mb-2">
-                  {notice.verseTitle}
-                </h4>
+            {/* 본문 머리 — 왼쪽 번역본 칩, 오른쪽 예전 '성경통독에서 보기' 단추 */}
+            <div className="flex items-center justify-between gap-2 flex-wrap pt-5">
+              <BibleVersionPicker selected={noticeVersions} onChange={handleNoticeVersionsChange} />
+              {onVerseSelect && (
+                <button
+                  type="button"
+                  onClick={() => onVerseSelect(notice.verseTitle)}
+                  className="flex items-center gap-0.5 text-xs font-bold text-[#6F8377] hover:text-[#0C3B2E] cursor-pointer transition whitespace-nowrap"
+                >
+                  성경통독에서 보기
+                  <ChevronRight size={14} />
+                </button>
               )}
-              <div className="mb-2.5">
-                <BibleVersionPicker selected={noticeVersions} onChange={handleNoticeVersionsChange} />
-              </div>
+            </div>
 
+            <div className="scripture-font">
               {/* 본문 상자 — 높이는 useFillHeight 가 화면에 맞춰 넣어 준다.
-                  예전에는 60vh 로 박아 두어 기기마다 아래가 휑하거나 몇 줄 못 봤다.
                   좌우 여백(px-1.5)은 칠한 자리가 상자 밖으로 잘리지 않게 하려는 것. */}
               <div
                 ref={noticeBoxRef}
@@ -909,68 +956,20 @@ export default function DailyNotice({ currentUser, allUsers, onVerseSelect, onSe
                 />
               </div>
 
-              {/* 마음에 닿은 구절을 고르면 그 구절만 묵상으로 가져간다 */}
+              {/* 마음에 닿은 구절을 고르면 그 구절만 묵상으로 가져간다 — 시안처럼 짙은 알약 단추 하나 */}
               {onSelectVerseForMeditation && (
-                <div className="mt-4 pt-3 border-t border-[#E3E9E2] flex items-center justify-between gap-2 flex-wrap">
-                  <span className="text-xs sm:text-sm text-[#6F8377] font-medium">
-                    {activeVerses.size > 0 ? "체크한 구절이 있습니다" : "마음에 닿은 구절을 눌러보세요"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={writeWithPicked}
-                    className="grad-forest flex items-center gap-1.5 text-xs font-bold text-white px-3.5 py-2 rounded-3xl transition cursor-pointer whitespace-nowrap hover:brightness-110"
-                  >
-                    <Send size={13} />
-                    {activeVerses.size > 0
-                      ? `체크한 ${activeVerses.size}구절로 묵상 쓰기`
-                      : "이 말씀으로 묵상 쓰기"}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={writeWithPicked}
+                  className="grad-forest w-full flex items-center justify-center gap-2 text-sm font-bold text-white px-4 py-3.5 rounded-full transition cursor-pointer hover:brightness-110 font-sans"
+                >
+                  <Send size={15} />
+                  {activeVerses.size > 0
+                    ? `체크한 ${activeVerses.size}구절로 묵상 쓰기`
+                    : "이 말씀으로 묵상 쓰기"}
+                </button>
               )}
             </div>
-
-
-            {/*
-              '말씀 가이드 / 소그룹 광고' 상자를 뺐다 (2026-08-31).
-              말씀 본문에 집중하도록 화면을 비웠다. notice.content 는 그대로 저장되므로
-              다시 보이게 하려면 이 자리에 상자를 되돌리기만 하면 된다.
-            */}
-
-            {/* Read/Unread Toggle Checkbox */}
-            <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-t border-[#E3E9E2] mt-2">
-              <button
-                onClick={handleToggleRead}
-                className={`grad-forest flex items-center justify-center gap-2 px-4 py-2.5 rounded-3xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-white whitespace-nowrap ${
-                  hasRead ? "brightness-90" : "hover:brightness-110"
-                }`}
-              >
-                <Check size={18} className={hasRead ? "stroke-[3px]" : ""} />
-                {hasRead ? "오늘 말씀 읽기 완료!" : "오늘 말씀 읽었습니다"}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowReaders((v) => !v)}
-                className="flex items-center gap-1.5 text-xs text-[#6F8377] whitespace-nowrap cursor-pointer hover:text-[#195C50] transition"
-              >
-                <UserCheck size={16} className="text-[#4A6B57] shrink-0" />
-                <span>
-                  읽음 체크: <strong className="text-[#14261E] font-bold">{notice.readBy.length}명</strong>
-                </span>
-              </button>
-            </div>
-
-            {/* List of readers — 기본은 접어두고, 눌러야 이름이 보인다 */}
-            {notice.readBy.length > 0 && showReaders && (
-              <div className="bg-[#F9F9F9] rounded-2xl px-3 py-2 text-2xs">
-                <span className="font-bold text-[#0C3B2E] block mb-0.5 whitespace-nowrap">
-                  체크인 한 동역자들 ({notice.readBy.length}명 / {allUsers.length}명 읽음)
-                </span>
-                <p className="text-[#6F8377] leading-relaxed">
-                  {readersNames}
-                </p>
-              </div>
-            )}
           </motion.div>
         ) : (
           <div className="text-center py-10 bg-[#F5F5F5] rounded-3xl">

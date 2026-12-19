@@ -26,7 +26,7 @@ export default function ScreenModeSetting({
   return (
     <div>
       <SectionLabel>화면</SectionLabel>
-      <div className="bg-[#F9F9F9] rounded-[18px] p-2.5">
+      <div className="bg-[#F9F9F9] rounded-[20px] p-2.5">
         <div className="grid grid-cols-3 gap-2">
           {CHOICES.map((c) => {
             const on = mode === c.key;

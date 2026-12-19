@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Meditation, Comment, SokGroup } from "../types";
-import { MessageSquare, Heart, Edit2, Trash2, Send, Plus, Search, BookOpen, Clock, PenTool, X, ShieldAlert, Bell, Radio, CheckCircle, Users, Globe, Settings, UserPlus, Check, Edit3, Lock } from "lucide-react";
+import { MessageSquare, Heart, Edit2, Trash2, Send, Plus, Search, BookOpen, Clock, PenTool, X, ShieldAlert, Bell, Radio, CheckCircle, Users, Globe, Settings, UserPlus, Check, Edit3, Lock, ChevronRight } from "lucide-react";
 import JournalModal from "./JournalModal";
 import ModalPortal from "./ModalPortal";
 import { possessiveTitle } from "../lib/koreanName";
@@ -46,6 +46,8 @@ export default function MeditationFeed({ currentUser, allUsers, prefilledVerse, 
   // Sok (Small Group) state
   const [sokGroups, setSokGroups] = useState<SokGroup[]>([]);
   const [selectedSokTab, setSelectedSokTab] = useState<string>("all");
+  /** 묵상일기 위 왼쪽 상자의 '나의 속모임' 펼침 */
+  const [showRooms, setShowRooms] = useState(false);
   const [showSokManageModal, setShowSokManageModal] = useState<boolean>(false);
   const [sokIdForForm, setSokIdForForm] = useState<string | null>(null);
 
@@ -587,9 +589,14 @@ export default function MeditationFeed({ currentUser, allUsers, prefilledVerse, 
   return (
     <div className="space-y-5">
       {/* Page title — 다른 탭(오늘의 말씀·감사칭찬)과 같은 자리에 같은 형식으로 둔다 */}
-      <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-[#0C3B2E]">묵상 나눔</h2>
-        <p className="text-xs sm:text-sm text-[#6F8377] mt-0.5">오늘 받은 은혜를 함께 나눠요</p>
+      {/* 2026-12-20 레이아웃 B — 작은 줄 + 큰 두 줄 (성경통독·오늘말씀과 같은 꼴) */}
+      <div className="px-0.5">
+        <p className="text-xs font-semibold text-[#8C8799]">묵상 나눔</p>
+        <h2 className="mt-1.5 text-2xl font-extrabold text-[#0C3B2E] leading-snug break-keep">
+          오늘 받은 은혜를
+          <br />
+          나눠요
+        </h2>
       </div>
 
       {/* Real-time Toast Popup Banner */}
@@ -621,90 +628,126 @@ export default function MeditationFeed({ currentUser, allUsers, prefilledVerse, 
 
       {/* '새 묵상 알림 켜기' 버튼은 뺐다 (2026-09-04) — 알림은 설정 → 알림에서 켠다 */}
 
-      {/* 글쓰기 버튼 — 왼쪽은 공동체에 나누는 묵상(신약/진초록 톤), 오른쪽은 나만 보는 일기(구약/청록 톤).
-          시안처럼 두 버튼이 같은 너비로 한 줄 전체를 나눠 쓴다 */}
-      <div className="flex gap-2">
+      {/*
+        좌우 두 장 (2026-12-20, 사용자 요청 — 오늘말씀의 카드 두 장과 같은 꼴).
+        · 왼쪽 민트: 지금 보는 방 + 누가 볼 수 있는지 + 방 고르기 칩 + (관리자) 속 관리
+        · 오른쪽 짙은 색: 묵상 나누기 / 이어쓰기 / 닫기
+        누르는 자리와 하는 일은 예전 그대로다 (setSelectedSokTab · setShowSokManageModal · 글쓰기 창 열고 닫기).
+      */}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="relative rounded-[20px] bg-[#E3F5EF] p-4 min-h-[128px] flex flex-col">
+          {/* 속 관리 (관리자만) — 오른쪽 상자의 + 동그라미와 같은 자리·같은 크기 */}
+          {currentUser.role === "admin" && (
+            <button
+              onClick={() => setShowSokManageModal(true)}
+              className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 text-[#2E9C7D] flex items-center justify-center hover:bg-white/60 transition cursor-pointer"
+              title="속 관리 — 속(소그룹) 추가, 이름 변경 및 구성원 관리"
+              aria-label="속 관리"
+            >
+              <Settings size={15} />
+            </button>
+          )}
+          <span className={`block text-base font-extrabold text-[#2E9C7D] leading-snug break-keep ${currentUser.role === "admin" ? "pr-9" : ""}`}>
+            {selectedSokTab === "all"
+              ? "전체공유방"
+              : (() => {
+                  const sok = accessibleSoks.find((s) => s.id === selectedSokTab);
+                  return sok ? (sok.ownerId === currentUser.id ? "내 묵상방" : sok.name) : "전체공유방";
+                })()}
+          </span>
+          {/* 지금 보고 있는 방의 글을 누가 볼 수 있는지 */}
+          <span className="mt-1 flex items-start gap-1 text-2xs font-semibold text-[#231E32]/70 leading-relaxed break-keep">
+            {onMyRoom && <Lock size={11} className="shrink-0 mt-0.5" />}
+            {whoCanSee}
+          </span>
+
+          {/*
+            두 단추만 (2026-12-20 사용자 요청): '나의 속모임 ›' · '속 관리'(관리자).
+            '나의 속모임' 을 누르면 그 아래로 내가 속한 방들이 펼쳐진다 — 오늘말씀의 'n명 읽음 ›' 과 같은 방식.
+            펼친 줄에서 방을 누르면 그 방 글로 바뀐다 (예전 방 칩과 같은 setSelectedSokTab).
+          */}
+          {accessibleSoks.length > 0 && (
+            <div className="mt-auto pt-2.5 flex flex-wrap items-center gap-1">
+              {accessibleSoks.length > 0 && (
+                <button
+                  onClick={() => setShowRooms((v) => !v)}
+                  aria-expanded={showRooms}
+                  className="flex items-center gap-0.5 pl-2 pr-1.5 py-1 rounded-full bg-white/80 text-2xs font-bold text-[#231E32] hover:bg-white/60 transition cursor-pointer whitespace-nowrap"
+                >
+                  나의 속모임
+                  <ChevronRight size={11} className={`transition-transform ${showRooms ? "rotate-90" : ""}`} />
+                </button>
+              )}
+
+            </div>
+          )}
+
+          {/* 펼친 방 목록 — 전체 → 내 묵상방 → 내가 속한 속. (관리자는 그 뒤에 다른 속도 옅게) */}
+          {showRooms && accessibleSoks.length > 0 && (
+            <div data-no-tab-swipe className="mt-2 flex flex-wrap gap-1">
+              {[
+                { id: "all", label: "전체", mine: true },
+                ...[...accessibleSoks]
+                  .map((sok) => ({
+                    id: sok.id,
+                    label: sok.ownerId === currentUser.id ? "내 묵상방" : sok.name,
+                    mine: !!sok.memberUserIds?.includes(currentUser.id),
+                    rank: sok.id === myRoom?.id ? 0 : sok.memberUserIds?.includes(currentUser.id) ? 1 : 2
+                  }))
+                  .sort((a, b) => a.rank - b.rank)
+              ].map((room) => {
+                const isSelected = selectedSokTab === room.id;
+                return (
+                  <button
+                    key={room.id}
+                    onClick={() => setSelectedSokTab(room.id)}
+                    className={`px-2.5 py-1 rounded-full text-2xs font-bold transition whitespace-nowrap cursor-pointer ${
+                      isSelected
+                        ? "bg-[#6DCCB0] text-white"
+                        : room.mine
+                        ? "bg-white/80 text-[#231E32] hover:bg-white/60"
+                        : "bg-white/50 text-[#231E32]/60 hover:bg-white"
+                    }`}
+                  >
+                    {room.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* 글쓰기 — 쓰다 만 글이 남아 있으면 '이어쓰기'라고 알려 준다 */}
         <button
           onClick={() => {
             setShowWriteForm(!showWriteForm);
             setEditingId(null);
             setFormError("");
           }}
-          className="grad-forest flex-1 flex items-center justify-center gap-1.5 text-white font-bold text-sm px-3.5 py-3 rounded-3xl transition cursor-pointer whitespace-nowrap hover:brightness-110"
+          className="relative text-left rounded-[20px] p-4 min-h-[128px] flex flex-col bg-[#231E32] text-white cursor-pointer transition hover:brightness-110"
         >
-          {showWriteForm ? <X size={15} /> : <Plus size={15} />}
-          {/* 쓰다 만 글이 남아 있으면 '이어쓰기'라고 알려 준다 */}
-          {showWriteForm ? "닫기" : hasDraft ? "묵상 이어쓰기" : "묵상 나누기"}
+          <span className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#6DCCB0] text-white flex items-center justify-center">
+            {showWriteForm ? <X size={16} strokeWidth={3} /> : <Plus size={16} strokeWidth={3} />}
+          </span>
+          <span className="mt-auto text-sm font-extrabold break-keep">
+            {showWriteForm ? "닫기" : hasDraft ? "묵상 이어쓰기" : "묵상 나누기"}
+          </span>
+          <span className="text-xs font-bold mt-0.5 text-[#6DCCB0] break-keep">
+            {showWriteForm ? "작성 창 닫기" : hasDraft ? "쓰던 글이 있어요" : "받은 은혜 적기"}
+          </span>
         </button>
-        {/* 영성일기는 설정에서 켜신 분께만 보인다 (기본은 없다) */}
-        {journalEnabled && (
-          <button
-            onClick={() => setShowJournal(true)}
-            // 진한 단추가 둘이면 무엇이 먼저인지 안 보인다.
-            // 여기서 먼저 하실 일은 '묵상 나누기' 이므로 일기는 한 톤 연하게 둔다.
-            className="bg-[#F1F4EE] hover:bg-[#E7ECE2] flex-1 flex items-center justify-center gap-1.5 text-[#2F5D4A] font-bold text-sm px-3.5 py-3 rounded-3xl transition cursor-pointer whitespace-nowrap"
-          >
-            <Lock size={15} />
-            {possessiveTitle(currentUser.name, "영성일기")}
-          </button>
-        )}
       </div>
 
-      {/* 방 고르기 — 시안의 .room-filter: 감싸는 상자 없이 작은 알약만 한 줄로 */}
-      {/* 방 알약 줄은 옆으로 밀어 넘겨 보는 자리다 — 여기서 시작한 손짓으로 탭이 넘어가면 안 된다 */}
-      <div data-no-tab-swipe className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-        {/* Public All Tab */}
+      {/* 영성일기는 설정에서 켜신 분께만 보인다 (기본은 없다) — 나누기보다 한 톤 연하게 */}
+      {journalEnabled && (
         <button
-          onClick={() => setSelectedSokTab("all")}
-          className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-bold transition whitespace-nowrap cursor-pointer ${
-            selectedSokTab === "all"
-              ? "grad-forest text-white"
-              : "bg-[#F9F9F9] text-[#4A6B57] hover:bg-[#F0F0F0]"
-          }`}
+          onClick={() => setShowJournal(true)}
+          className="w-full bg-[#F1F4EE] hover:bg-[#E7ECE2] flex items-center justify-center gap-1.5 text-[#2F5D4A] font-bold text-sm px-3.5 py-3 rounded-3xl transition cursor-pointer whitespace-nowrap"
         >
-          전체공유방
+          <Lock size={15} />
+          {possessiveTitle(currentUser.name, "영성일기")}
         </button>
-
-        {/* 내 방 → 그다음 다른 방들 */}
-        {[...accessibleSoks]
-          .sort((a, b) => (a.id === myRoom?.id ? -1 : b.id === myRoom?.id ? 1 : 0))
-          .map((sok) => {
-          const isSelected = selectedSokTab === sok.id;
-          return (
-            <button
-              key={sok.id}
-              onClick={() => setSelectedSokTab(sok.id)}
-              className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-bold transition whitespace-nowrap cursor-pointer ${
-                isSelected
-                  ? "grad-forest text-white"
-                  : "bg-[#F9F9F9] text-[#4A6B57] hover:bg-[#F0F0F0]"
-              }`}
-            >
-              {sok.ownerId === currentUser.id ? "내 묵상방" : sok.name}
-            </button>
-          );
-        })}
-
-        {/* 아래에 방 설명 한 줄을 따로 둔다 (알약 줄에는 넣지 않는다 — 옆으로 밀리기 때문) */}
-
-        {/* Admin / Sok Manage Button */}
-        {currentUser.role === 'admin' && (
-          <button
-            onClick={() => setShowSokManageModal(true)}
-            className="shrink-0 flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold text-[#6F8377] bg-[#F9F9F9] hover:bg-[#F0F0F0] transition cursor-pointer"
-            title="속(소그룹) 추가, 이름 변경 및 구성원 관리"
-          >
-            <Settings size={12} />
-            <span>속 관리</span>
-          </button>
-        )}
-      </div>
-
-      {/* 지금 보고 있는 방의 글을 누가 볼 수 있는지 — 늘 한 줄로 알려 드린다 */}
-      <p className="flex items-center gap-1.5 text-2xs font-semibold text-[#6F8377] break-keep">
-        {onMyRoom && <Lock size={11} className="shrink-0 text-[#4A6B57]" />}
-        {whoCanSee}
-      </p>
+      )}
 
       {showJournal && (
         <JournalModal currentUser={currentUser} onClose={() => setShowJournal(false)} />
@@ -858,26 +901,21 @@ export default function MeditationFeed({ currentUser, allUsers, prefilledVerse, 
                 layout
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[#F9F9F9] rounded-[22px] p-5 space-y-3 transition-all duration-300"
+                // 레이아웃 B — 크림·민트 카드를 번갈아 (상자색 / 연한 면색 갈래라 꾸미기·어둡게도 따라간다)
+                className={`${medIndex % 2 ? "bg-[#E8F0E9]" : "bg-[#F9F9F9]"} rounded-[22px] p-5 space-y-3 transition-all duration-300`}
               >
                 {/* Header — 이름 / 날짜 · 방 배지 (시안의 .post-head) */}
-                <div className="flex justify-between items-start gap-2">
+                <div className="flex justify-between items-center gap-2">
                   <div className="min-w-0">
-                    {/* 이름은 카드에서 가장 먼저 읽히는 것 — 넉넉히 크게 */}
-                    <span className="block text-[0.97rem] font-bold text-[#14261E] leading-[1.3]">
-                      {med.userName}
-                    </span>
-                    <span className="flex items-center gap-1.5 mt-1">
-                      <span className="text-xs text-[#6F8377]">{shortDate(med.date || med.createdAt)}</span>
-                      {med.sokId ? (
-                        <span className="text-xs font-bold text-[#4A6B57] bg-[#D2DDD3] px-2 py-0.5 rounded-full">
-                          {sokGroups.find(s => s.id === med.sokId)?.name || "속 나눔"}
-                        </span>
-                      ) : (
-                        <span className="text-xs font-bold text-[#4A6B57] bg-[#D2DDD3] px-2 py-0.5 rounded-full">
-                          전체
-                        </span>
-                      )}
+                    <span className="min-w-0">
+                      {/* 이름은 카드에서 가장 먼저 읽히는 것 — 넉넉히 크게 */}
+                      <span className="block text-[0.97rem] font-bold text-[#14261E] leading-[1.3] truncate">
+                        {med.userName}
+                      </span>
+                      <span className="block mt-0.5 text-xs font-semibold text-[#8C8799] truncate">
+                        {shortDate(med.date || med.createdAt)} ·{" "}
+                        {med.sokId ? sokGroups.find(s => s.id === med.sokId)?.name || "속 나눔" : "전체"}
+                      </span>
                     </span>
                   </div>
 
@@ -904,7 +942,7 @@ export default function MeditationFeed({ currentUser, allUsers, prefilledVerse, 
 
                 {/* 성경 구절 — 시안의 .post-verse (본문 위에 한 줄로) */}
                 {med.verseTitle && (
-                  <p className="text-[0.88rem] font-bold text-[#4A6B57]">{med.verseTitle}</p>
+                  <p className="text-[0.88rem] font-bold text-[#2E9C7D]">{med.verseTitle}</p>
                 )}
 
                 {/* Content body (제목 없이 본문만) — 앞머리의 골라 온 성경 구절만

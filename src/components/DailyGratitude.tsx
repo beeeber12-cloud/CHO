@@ -198,9 +198,14 @@ export default function DailyGratitude({ currentUser, allUsers = [] }: DailyGrat
   return (
     <div className="space-y-5">
       {/* Page title — 다른 탭과 같은 자리, 같은 형식 */}
-      <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-[#0C3B2E]">감사와 칭찬</h2>
-        <p className="text-xs sm:text-sm text-[#6F8377] mt-0.5">작은 것도 나누면 커집니다</p>
+      {/* 2026-12-20 레이아웃 B — 작은 줄 + 큰 두 줄 (다른 탭과 같은 꼴) */}
+      <div className="px-0.5">
+        <p className="text-xs font-semibold text-[#8C8799]">감사와 칭찬</p>
+        <h2 className="mt-1.5 text-2xl font-extrabold text-[#0C3B2E] leading-snug break-keep">
+          서로 세워 주는
+          <br />
+          이야기
+        </h2>
       </div>
 
       <button
@@ -350,7 +355,7 @@ export default function DailyGratitude({ currentUser, allUsers = [] }: DailyGrat
         </div>
       ) : (
         <div className="space-y-3.5">
-          {filteredGratitudes.map((grat) => {
+          {filteredGratitudes.map((grat, gratIndex) => {
             const isLiked = grat.likes.includes(currentUser.id);
             const isAuthor = grat.userId === currentUser.id;
             const canDelete = isAuthor || currentUser.role === "admin";
@@ -362,14 +367,16 @@ export default function DailyGratitude({ currentUser, allUsers = [] }: DailyGrat
                 layout
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[#F9F9F9] rounded-[22px] p-4 sm:p-5 transition space-y-2.5"
+                // 레이아웃 B — 크림·민트 카드를 번갈아
+                className={`${gratIndex % 2 ? "bg-[#E8F0E9]" : "bg-[#F9F9F9]"} rounded-[22px] p-5 transition space-y-3`}
               >
                 {/* Header */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-[#0C3B2E]">
+                        {/* 이름은 묵상일기 카드와 같은 크기로 */}
+                        <span className="text-[0.97rem] font-bold text-[#14261E] leading-[1.3]">
                           {grat.isAnonymous ? "익명 (감사 지체)" : grat.userName}
                         </span>
                         {isAuthor && (
@@ -378,8 +385,12 @@ export default function DailyGratitude({ currentUser, allUsers = [] }: DailyGrat
                           </span>
                         )}
                       </div>
-                      <span className="text-2xs text-[#6F8377] block">
-                        {grat.date}
+                      <span className="text-xs font-semibold text-[#8C8799] block mt-0.5">
+                        {(() => {
+                          // "2026-12-20" → "12월 20일" (묵상일기 카드와 같게)
+                          const ymd = (grat.date || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+                          return ymd ? `${Number(ymd[2])}월 ${Number(ymd[3])}일` : grat.date;
+                        })()}
                       </span>
                     </div>
                   </div>
@@ -400,7 +411,7 @@ export default function DailyGratitude({ currentUser, allUsers = [] }: DailyGrat
                 <MentionText
                   text={grat.content}
                   names={memberNames}
-                  className="text-sm text-[#14261E] leading-relaxed whitespace-pre-line"
+                  className="text-[0.92rem] text-[#14261E] leading-[1.62] whitespace-pre-line"
                   embedVideo
                 />
 

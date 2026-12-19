@@ -497,28 +497,30 @@ export default function App() {
       {/* Dynamic Header — 공동체 이름만 담백하게, 계정 관련은 톱니(설정)로 옮겼다.
           시안처럼 아래 흰 시트가 이 머리말 위로 겹쳐 올라와야 하므로 sticky 를 쓰지 않는다
           (sticky + z-40 이면 머리말이 시트 위에 그려져 겹침이 안 보인다) */}
-      <header className="grad-forest-sheen relative z-0 text-white">
+      {/* 2026-12-20 레이아웃 B — 흰 머리말: 왼쪽 물고기 표, 가운데 공동체 이름(자간 넓게), 오른쪽 톱니·이름.
+          (예전엔 짙은 초록 머리말 위로 흰 시트가 겹쳐 올라왔다) */}
+      <header className="relative z-0 bg-white text-[#0C3B2E]">
         {/* 위 여백 — 아이폰·갤럭시처럼 위쪽이 가려지는 기기에서는 그 높이(env)만큼
             자동으로 더 준다. 기종마다 값이 달라서 숫자를 못박지 않는다. */}
-        <div className="relative z-10 max-w-4xl mx-auto px-[18px] pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-8 flex justify-between items-center gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <IchthysMark size={26} className="shrink-0 text-[#F2F6F3]" />
-            <h1 className="text-sm sm:text-base font-bold tracking-[0.01em] truncate text-[#F2F6F3]">
-              {brandTitle}
-            </h1>
+        <div className="relative z-10 max-w-4xl mx-auto px-[18px] pt-[calc(env(safe-area-inset-top)+1rem)] pb-7 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <div className="flex items-center min-w-0">
+            <IchthysMark size={26} className="shrink-0" />
           </div>
+          <h1 className="text-xs sm:text-sm font-extrabold tracking-[0.16em] truncate text-center max-w-[52vw]">
+            {brandTitle}
+          </h1>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center justify-end gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
                 setShowAccountMenu(false);
                 setShowSettings(true);
               }}
-              className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-full bg-[#F5F5F5] hover:bg-[#F0F0F0] flex items-center justify-center transition cursor-pointer shrink-0"
               title="설정"
             >
-              <Settings size={16} />
+              <Settings size={17} />
             </button>
 
             {/* 이름 단추 — 누르면 계정 차림표가 열린다.
@@ -527,7 +529,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowAccountMenu((v) => !v)}
-              className="w-8 h-8 rounded-full bg-[#FFBA00] text-[#4A3600] font-bold text-xs flex items-center justify-center cursor-pointer hover:brightness-105 transition shrink-0"
+              // 포인트색(레드) 동그라미에 흰 글씨
+              className="w-9 h-9 rounded-full bg-[#FFBA00] text-white font-bold text-sm flex items-center justify-center cursor-pointer hover:brightness-105 transition shrink-0"
               title={`${currentUser.name} 계정`}
               aria-haspopup="menu"
               aria-expanded={showAccountMenu}
@@ -659,19 +662,24 @@ export default function App() {
       <main className="relative -mt-[18px] bg-white rounded-t-[22px] max-w-4xl mx-auto px-[18px] pt-[22px] pb-[30px]">
         {showSettings ? (
           <div className="space-y-4 sm:space-y-5">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setShowSettings(false)}
-                className="w-9 h-9 rounded-full bg-[#F9F9F9] hover:bg-[#F0F0F0] flex items-center justify-center text-[#14261E] transition cursor-pointer shrink-0"
-                aria-label="나의 기록으로 돌아가기"
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <div className="min-w-0">
-                <h2 className="font-bold text-xl sm:text-2xl text-[#0C3B2E]">설정</h2>
-                <p className="text-xs sm:text-sm text-[#6F8377] mt-0.5">화면 · 글씨 크기 · 알림 · 우리 공동체</p>
+            {/* 2026-12-20 레이아웃 B — 돌아가기 단추 + 작은 줄 + 큰 두 줄 (다른 탭과 같은 꼴) */}
+            <div className="px-0.5">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowSettings(false)}
+                  className="w-8 h-8 -ml-1 rounded-full bg-[#F5F5F5] hover:bg-[#F0F0F0] flex items-center justify-center text-[#14261E] transition cursor-pointer shrink-0"
+                  aria-label="나의 기록으로 돌아가기"
+                >
+                  <ChevronLeft size={17} />
+                </button>
+                <p className="text-xs font-semibold text-[#8C8799] truncate">설정 · 화면 · 글씨 · 알림 · 공동체</p>
               </div>
+              <h2 className="mt-2 text-2xl font-extrabold text-[#0C3B2E] leading-snug break-keep">
+                나에게 맞게
+                <br />
+                앱을 맞춰요
+              </h2>
             </div>
 
             <ScreenModeSetting mode={mode} onChange={changeMode} />
@@ -680,10 +688,14 @@ export default function App() {
 
             <CommunitySettings currentUser={currentUser} onRenamed={setCommunityName} />
 
-            {/* 영성일기 — 쓰시는 분만 켜 둔다 (기본은 없다) */}
+            {/*
+              묵상 · 꾸미기 · 행사 — 한 줄짜리 묶음이 셋이라 상자 하나로 모았다 (2026-12-20 레이아웃 B).
+              줄마다 하는 일은 그대로다.
+            */}
             <div>
-              <SectionLabel>묵상</SectionLabel>
+              <SectionLabel>묵상 · 꾸미기</SectionLabel>
               <RowGroup>
+                {/* 영성일기 — 쓰시는 분만 켜 둔다 (기본은 없다) */}
                 <Row
                   icon={<Lock size={17} />}
                   title="영성일기 쓰기"
@@ -700,14 +712,15 @@ export default function App() {
                     />
                   }
                 />
-              </RowGroup>
-            </div>
-
-            {/* 성경퀴즈대회 — 관리자가 켜면 모든 지체에게 탭이 선다 */}
-            {currentUser.role === "admin" && (
-              <div>
-                <SectionLabel>행사</SectionLabel>
-                <RowGroup>
+                {/* 꾸미기 — 각자 자기 기기에서 고른다 (다른 분께는 영향이 없다) */}
+                <Row
+                  icon={<Palette size={17} />}
+                  title="앱 색 꾸미기"
+                  sub="상자 · 글씨 · 그라데이션 색을 직접 고릅니다 · 내 기기에서만"
+                  onClick={() => setThemeOpen(true)}
+                />
+                {/* 성경퀴즈대회 — 관리자가 켜면 모든 지체에게 탭이 선다 */}
+                {currentUser.role === "admin" && (
                   <Row
                     icon={<Trophy size={17} />}
                     title="성경퀴즈대회 열기"
@@ -732,20 +745,7 @@ export default function App() {
                       />
                     }
                   />
-                </RowGroup>
-              </div>
-            )}
-
-            {/* 꾸미기 — 각자 자기 기기에서 고른다 (다른 분께는 영향이 없다) */}
-            <div>
-              <SectionLabel>꾸미기</SectionLabel>
-              <RowGroup>
-                <Row
-                  icon={<Palette size={17} />}
-                  title="앱 색 꾸미기"
-                  sub="상자 · 글씨 · 그라데이션 색을 직접 고릅니다 · 내 기기에서만"
-                  onClick={() => setThemeOpen(true)}
-                />
+                )}
               </RowGroup>
             </div>
 
@@ -933,28 +933,42 @@ export default function App() {
       </main>
 
       {/* 모바일 하단 바 — 위 PC 탭과 같은 목록에서 그린다. 설정 화면에서는 숨긴다(탭이 아니므로) */}
+      {/*
+        2026-12-20 레이아웃 B — 짙은 막대 + 지금 탭은 민트 동그라미로 막대 위로 떠오른다.
+        짙은 막대는 맨 위 20px 를 비워 두고 깐다 — 그 빈 자리로 동그라미가 솟는다.
+        (가로 스크롤 상자는 넘치는 위쪽을 잘라내므로, 동그라미가 상자 '안' 의 빈 자리에 서게 했다)
+        빈 자리가 아래 화면의 누름을 막지 않도록 단추만 누를 수 있게 둔다.
+      */}
       {!showSettings && (
-        <div
-          className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-[#DEE3E6] px-1 pt-2 flex items-stretch overflow-x-auto pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-        >
-          {visibleTabs.map((key) => {
-            const t = TAB_DEFS[key];
-            const on = activeTab === key;
-            return (
-              <button
-                key={key}
-                onClick={() => openTab(key)}
-                className={`flex-1 flex flex-col items-center gap-[3px] px-0.5 py-1.5 transition cursor-pointer min-w-[50px] ${
-                  on ? "text-[#226347]" : "text-[#6F8377]"
-                }`}
-              >
-                <t.icon size={19} className={on ? "-translate-y-px" : ""} />
-                <span className="text-2xs font-semibold">{t.short}</span>
-                {/* 지금 보고 있는 탭에만 켜지는 작은 금색 점 (시안의 .dot-active) */}
-                <span className={`w-1 h-1 rounded-full bg-[#FFBA00] transition-opacity ${on ? "opacity-100" : "opacity-0"}`} />
-              </button>
-            );
-          })}
+        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 pointer-events-none">
+          <div className="absolute inset-x-0 bottom-0 top-5 bg-[#231E32] rounded-t-[26px] shadow-[0_-6px_20px_rgba(35,30,50,0.18)]" />
+          <div className="relative flex items-stretch overflow-x-auto px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+            {visibleTabs.map((key) => {
+              const t = TAB_DEFS[key];
+              const on = activeTab === key;
+              return (
+                <button
+                  key={key}
+                  onClick={() => openTab(key)}
+                  className="pointer-events-auto flex-1 flex flex-col items-center px-0.5 pt-0 pb-1 cursor-pointer min-w-[56px]"
+                >
+                  {on ? (
+                    <span
+                      className="w-[50px] h-[50px] rounded-full bg-[#6DCCB0] text-white flex items-center justify-center border-[5px] shadow-[0_8px_16px_-6px_rgba(35,30,50,0.45)] transition-transform"
+                      style={{ borderColor: "var(--u-page-bg, #FFFFFF)" }}
+                    >
+                      <t.icon size={20} />
+                    </span>
+                  ) : (
+                    <span className="h-[50px] flex items-end justify-center pb-1.5 text-[#9C97AB]">
+                      <t.icon size={20} />
+                    </span>
+                  )}
+                  <span className={`text-2xs font-semibold mt-1 ${on ? "text-white" : "text-[#9C97AB]"}`}>{t.short}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
