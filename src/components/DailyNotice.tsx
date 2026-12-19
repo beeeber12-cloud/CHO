@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Notice, User } from "../types";
-import { Check, Edit3, Plus, HelpCircle, Loader, Sparkles, Send, ChevronRight, Settings, Trash2 } from "lucide-react";
+import { Check, Edit3, Plus, HelpCircle, Loader, Sparkles, Send, ChevronRight, Settings, Trash2, ArrowUp } from "lucide-react";
 import { SettingModal } from "./SettingsUI";
 import ReadingJesusScheduleForm from "./ReadingJesusScheduleForm";
 import {
@@ -957,18 +957,30 @@ export default function DailyNotice({ currentUser, allUsers, onVerseSelect, onSe
               </div>
 
               {/* 마음에 닿은 구절을 고르면 그 구절만 묵상으로 가져간다 — 시안처럼 짙은 알약 단추 하나 */}
-              {onSelectVerseForMeditation && (
+              {/* 오른쪽 동그라미 — 다 읽고 맨 위로 (2026-12-20 사용자 요청) */}
+              <div className="flex items-center gap-2">
+                {onSelectVerseForMeditation && (
+                  <button
+                    type="button"
+                    onClick={writeWithPicked}
+                    className="grad-forest flex-1 min-w-0 flex items-center justify-center gap-2 text-sm font-bold text-white px-4 py-3.5 rounded-full transition cursor-pointer hover:brightness-110 font-sans"
+                  >
+                    <Send size={15} />
+                    {activeVerses.size > 0
+                      ? `체크한 ${activeVerses.size}구절로 묵상 쓰기`
+                      : "이 말씀으로 묵상 쓰기"}
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={writeWithPicked}
-                  className="grad-forest w-full flex items-center justify-center gap-2 text-sm font-bold text-white px-4 py-3.5 rounded-full transition cursor-pointer hover:brightness-110 font-sans"
+                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  className="w-[50px] h-[50px] shrink-0 rounded-full bg-[#E3F5EF] text-[#2E9C7D] flex items-center justify-center transition cursor-pointer hover:brightness-[0.97] font-sans"
+                  aria-label="맨 위로"
+                  title="맨 위로"
                 >
-                  <Send size={15} />
-                  {activeVerses.size > 0
-                    ? `체크한 ${activeVerses.size}구절로 묵상 쓰기`
-                    : "이 말씀으로 묵상 쓰기"}
+                  <ArrowUp size={20} strokeWidth={2.5} />
                 </button>
-              )}
+              </div>
             </div>
           </motion.div>
         ) : (

@@ -562,6 +562,24 @@ export function cachedTheme(): AppTheme | null {
   }
 }
 
+/**
+ * 레이아웃 B(2026-12-20)로 바꾸며 **기기에 남은 옛 색을 한 번만 지운다**.
+ *
+ * 2026-09-10 전에는 앱이 공동체 색(청록)을 서버에서 받아 **모든 기기에 저절로** 저장했다.
+ * 그래서 손댄 적 없는 분들 기기에도 옛 청록이 남아, 새 화면(고정색은 B)과 큰 단추(저장색은 청록)가 섞여 보였다.
+ * 지운 뒤에는 기본색(B)을 따른다. 꾸미기에서 다시 고르면 그때부터는 그 색이 남는다 (표시가 있어 다시 지우지 않는다).
+ */
+const B_RESET_KEY = "bible_med_theme_b_reset";
+export function resetOldThemeOnceForB(): void {
+  try {
+    if (localStorage.getItem(B_RESET_KEY)) return;
+    localStorage.removeItem(CACHE_KEY);
+    localStorage.setItem(B_RESET_KEY, "1");
+  } catch {
+    // 저장이 막힌 기기 — 어차피 저장된 색도 없다
+  }
+}
+
 export function cacheTheme(t: AppTheme | null): void {
   try {
     if (t) localStorage.setItem(CACHE_KEY, JSON.stringify(t));

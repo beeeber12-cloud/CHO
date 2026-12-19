@@ -30,6 +30,7 @@ import {
   ThemeMode,
   applyTheme,
   cachedTheme,
+  resetOldThemeOnceForB,
   effectiveTheme,
   isDarkNow,
   saveMode,
@@ -151,7 +152,11 @@ export default function App() {
    * 내가 고른 색은 내 휴대폰에만 남고, 다른 지체나 다른 공동체에는 영향이 없다.
    * 고른 적이 없으면 기본색으로 본다.
    */
-  const [theme, setTheme] = useState<AppTheme>(() => cachedTheme() || APP_DEFAULT_THEME);
+  const [theme, setTheme] = useState<AppTheme>(() => {
+    // 옛 청록이 저절로 저장돼 있던 기기를 한 번만 비운다 (레이아웃 B, theme.ts 설명 참고)
+    resetOldThemeOnceForB();
+    return cachedTheme() || APP_DEFAULT_THEME;
+  });
   const [mode, setMode] = useState<ThemeMode>(() => savedMode());
   const [themeOpen, setThemeOpen] = useState<boolean>(false);
 
