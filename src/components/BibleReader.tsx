@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { BookOpen, Send, Loader, CheckCircle2, Target, ListChecks, ChevronRight, X, RefreshCw, Settings, Check, Play, CalendarDays, Video, Users } from "lucide-react";
+import { BookOpen, Send, Loader, CheckCircle2, Target, ListChecks, ChevronRight, X, RefreshCw, Settings, Check, Play, CalendarDays, Video, Users, ChevronLeft } from "lucide-react";
 import { SettingModal } from "./SettingsUI";
 import ReadingJesusScheduleForm from "./ReadingJesusScheduleForm";
 import ModalPortal from "./ModalPortal";
@@ -1314,63 +1314,98 @@ export default function BibleReader({ currentUser, onSelectVerseForMeditation, i
 
               {/* 고른 구절 안내와 해제는 아래 막대가 맡는다 */}
 
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[#E3E9E2]">
-                {/* Chapter Navigation Previous / Next */}
-                <div className="flex gap-2">
-                  {prevTarget && (
-                    <button
-                      type="button"
-                      onClick={() => goToChapter(prevTarget, -1)}
-                      className="px-3 py-1.5 bg-[#F5F5F5] hover:bg-[#D2DDD3] text-[#0C3B2E] font-bold text-xs rounded-3xl transition cursor-pointer whitespace-nowrap"
-                    >
-                      {prevTarget.isNewBook
-                        ? `← 이전 권 (${prevTarget.book.name} ${prevTarget.chapter}장)`
-                        : `← 이전 장 (${prevTarget.chapter}장)`}
-                    </button>
-                  )}
-                  {nextTarget && (
-                    <button
-                      type="button"
-                      onClick={() => goToChapter(nextTarget, 1)}
-                      className="grad-forest px-3 py-1.5 text-white font-bold text-xs rounded-3xl transition cursor-pointer whitespace-nowrap hover:brightness-110"
-                    >
-                      {nextTarget.isNewBook
-                        ? `다음 권 (${nextTarget.book.name} ${nextTarget.chapter}장) →`
-                        : `다음 장 (${nextTarget.chapter}장) →`}
-                    </button>
-                  )}
-                </div>
+              {/*
+                본문 아래 단추들 — 2026-12-20 레이아웃 B (사용자 요청 "상단과 같이, 조금 달라지게").
+                이전/다음은 한 줄 두 칸 알약, 완료 체크·묵상 쓰기는 오늘말씀처럼 카드 두 장.
+                누르면 하는 일은 그대로다 (goToChapter / handleToggleChapterComplete / writeWithPicked).
+              */}
+              <div className="pt-3 border-t border-[#E3E9E2] space-y-3">
+                {(prevTarget || nextTarget) && (
+                  <div className="grid grid-cols-2 gap-2">
+                    {prevTarget ? (
+                      <button
+                        type="button"
+                        onClick={() => goToChapter(prevTarget, -1)}
+                        className="min-w-0 flex items-center justify-center gap-1 px-3 py-2.5 rounded-full border-[1.5px] border-[#D9D6E0] text-[#0C3B2E] font-bold text-xs transition cursor-pointer hover:bg-[#F5F5F5] font-sans"
+                      >
+                        <ChevronLeft size={15} className="shrink-0" />
+                        <span className="truncate">
+                          {prevTarget.isNewBook
+                            ? `이전 권 ${prevTarget.book.name} ${prevTarget.chapter}장`
+                            : `이전 장 ${prevTarget.chapter}장`}
+                        </span>
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                    {nextTarget ? (
+                      <button
+                        type="button"
+                        onClick={() => goToChapter(nextTarget, 1)}
+                        className="min-w-0 flex items-center justify-center gap-1 px-3 py-2.5 rounded-full bg-[#231E32] text-white font-bold text-xs transition cursor-pointer hover:brightness-125 font-sans"
+                      >
+                        <span className="truncate">
+                          {nextTarget.isNewBook
+                            ? `다음 권 ${nextTarget.book.name} ${nextTarget.chapter}장`
+                            : `다음 장 ${nextTarget.chapter}장`}
+                        </span>
+                        <ChevronRight size={15} className="shrink-0" />
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                  </div>
+                )}
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {/* Chapter Completion Checkbox Button for Logged-In User */}
+                <div className="grid grid-cols-2 gap-3">
+                  {/* 이 장 통독 완료 — 오늘말씀의 '읽음 체크' 카드와 같은 꼴 */}
                   {currentUser && (
                     <button
                       type="button"
                       onClick={() => handleToggleChapterComplete(currentChapterKey)}
-                      className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-3xl font-bold text-xs transition cursor-pointer whitespace-nowrap shrink-0 ${
+                      aria-pressed={isCurrentChapterCompleted}
+                      className={`relative text-left rounded-[20px] p-4 min-h-[108px] flex flex-col cursor-pointer transition font-sans ${
                         isCurrentChapterCompleted
-                          ? "grad-forest text-white hover:brightness-110"
-                          : "bg-[#F5F5F5] hover:bg-[#EDEDED] text-[#0C3B2E]"
+                          ? "bg-[#231E32] text-white"
+                          : "bg-[#F8F1E4] text-[#231E32] hover:brightness-[0.98]"
                       }`}
                     >
-                      <CheckCircle2 size={16} fill={isCurrentChapterCompleted ? "currentColor" : "none"} />
-                      <span>{isCurrentChapterCompleted ? "통독 완료함 ✅" : "이 장 통독 완료 체크"}</span>
+                      <span
+                        className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center ${
+                          isCurrentChapterCompleted ? "bg-[#6DCCB0] text-white" : "bg-white/80 text-[#BDB8C7]"
+                        }`}
+                      >
+                        <Check size={16} strokeWidth={3} />
+                      </span>
+                      <span className="mt-auto text-sm font-extrabold break-keep">
+                        {isCurrentChapterCompleted ? "이 장 통독 완료!" : "이 장 다 읽었어요"}
+                      </span>
+                      <span
+                        className={`text-xs font-bold mt-0.5 ${
+                          isCurrentChapterCompleted ? "text-[#6DCCB0]" : "text-[#8C8799]"
+                        }`}
+                      >
+                        {isCurrentChapterCompleted ? "체크했어요" : "누르면 완료 체크"}
+                      </span>
                     </button>
                   )}
 
+                  {/* 이 말씀으로 묵상 쓰기 — 민트 카드 */}
                   {onSelectVerseForMeditation && (
                     <button
                       type="button"
                       onClick={writeWithPicked}
-                      className="grad-forest flex items-center gap-1.5 text-xs font-bold text-white px-3.5 py-1.5 rounded-3xl transition cursor-pointer whitespace-nowrap hover:brightness-110"
+                      className={`relative text-left rounded-[20px] p-4 min-h-[108px] flex flex-col bg-[#E3F5EF] text-[#231E32] cursor-pointer transition hover:brightness-[0.98] font-sans ${
+                        currentUser ? "" : "col-span-2"
+                      }`}
                     >
-                      <Send size={14} />
-                      <span>
-                        {activeVerses.size > 0
-                          ? `체크한 ${activeVerses.size}구절로 묵상 쓰기`
-                          : "이 말씀으로 내 묵상 쓰기"}
+                      <span className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#6DCCB0] text-white flex items-center justify-center">
+                        <Send size={14} />
                       </span>
+                      <span className="mt-auto text-sm font-extrabold break-keep">
+                        {activeVerses.size > 0 ? `체크한 ${activeVerses.size}구절로` : "이 말씀으로"}
+                      </span>
+                      <span className="text-xs font-bold mt-0.5 text-[#2E9C7D]">묵상 쓰기</span>
                     </button>
                   )}
                 </div>

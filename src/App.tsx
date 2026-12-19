@@ -507,13 +507,14 @@ export default function App() {
       <header className="relative z-0 bg-white text-[#0C3B2E]">
         {/* 위 여백 — 아이폰·갤럭시처럼 위쪽이 가려지는 기기에서는 그 높이(env)만큼
             자동으로 더 준다. 기종마다 값이 달라서 숫자를 못박지 않는다. */}
-        <div className="relative z-10 max-w-4xl mx-auto px-[18px] pt-[calc(env(safe-area-inset-top)+1rem)] pb-7 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <div className="flex items-center min-w-0">
+        <div className="relative z-10 max-w-4xl mx-auto px-[18px] pt-[calc(env(safe-area-inset-top)+1rem)] pb-7 flex items-center justify-between gap-2">
+          {/* 물고기 + 공동체 이름을 왼쪽에 붙여서 (2026-12-20 사용자 요청) */}
+          <div className="flex items-center gap-2 min-w-0">
             <IchthysMark size={26} className="shrink-0" />
+            <h1 className="text-sm font-extrabold tracking-[0.04em] truncate">
+              {brandTitle}
+            </h1>
           </div>
-          <h1 className="text-xs sm:text-sm font-extrabold tracking-[0.16em] truncate text-center max-w-[52vw]">
-            {brandTitle}
-          </h1>
 
           <div className="flex items-center justify-end gap-2 shrink-0">
             <button
