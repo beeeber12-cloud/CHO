@@ -80,17 +80,11 @@ interface Props {
   replay?: number;
 }
 
-/**
- * 첫 화면의 색은 **앱 색을 따르지 않고 고정한다** (2026-12-19).
- * 앱을 파스텔 베이지로 바꾸면서도 첫 화면만은 지금의 짙은 청록 + 코랄로 두기로 했다
- * (겨울 장면·흰 글씨가 이 바탕에 맞춰져 있다). 2026-09 ~ 12 기본색의 값 그대로다.
- */
+/** 앱 색을 그대로 따른다 (튜토리얼과 같은 방식) */
 const C = {
-  grad: "linear-gradient(360deg, #327777, #2D6161)",
-  gold: "#FB835B",
-  onGold: "#2A2213",
-  /** 흰 단추 위 글씨 — 클래스가 아니라 style 로 칠해야 앱 색 덮어쓰기에 안 걸린다 */
-  button: "#12503B"
+  grad: "var(--u-grad-main, linear-gradient(135deg, #2F7358, #153A2B))",
+  gold: "var(--u-point, #FFBA00)",
+  onGold: "#2A2213"
 };
 
 export default function TodayVerseIntro({
@@ -301,8 +295,7 @@ export default function TodayVerseIntro({
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.26, duration: 0.34 }}
-                className="flex items-center gap-2 px-6 py-3.5 rounded-3xl text-base font-bold shadow-xl"
-                style={{ background: "#FFFFFF", color: C.button }}
+                className="flex items-center gap-2 bg-white text-[#12503B] px-6 py-3.5 rounded-3xl text-base font-bold shadow-xl"
               >
                 {notice ? <BookOpen size={18} /> : <Clock size={18} />}
                 {notice ? "말씀 보러 가기" : isAdmin ? "오늘 말씀 올리러 가기" : "성경통독으로 바로가기"}

@@ -561,7 +561,12 @@ node tools/quiz-build.cjs     → src/data/bibleQuiz.ts
 - **12·1·2월(한국 날짜)에만** 꾸민다 (`isWinterInKorea`) — 3월이 되면 저절로 평소 화면으로 돌아간다.
   계절을 바꾸고 싶으면 이 함수와 `WinterScene.tsx` 만 보면 된다
 
-### 앱 색 바꿈 — 핑크 그레이지 (2026-12-19)
+### 앱 색 바꿈 — 핑크 그레이지 (2026-12-19) → **같은 날 되돌림**
+
+> ⚠️ 배포(`6af38fa`) 뒤 사용자가 "다시 원복해줘, 기존 색상으로" — `theme.ts` · `App.tsx` · `ThemeStudio.tsx` ·
+> `TodayVerseIntro.tsx` 를 `91925a0` 상태로 되돌렸다. **지금 앱 색은 예전 청록 코랄 그대로.**
+> 겨울 첫 화면의 예수님 장면(`WinterScene.tsx`)은 남겼다.
+> 다시 해 보자고 하면 아래 내용과 커밋 `6af38fa` 를 보면 된다 (시안은 `Downloads/CHO_색상시안/`).
 
 여덟 번의 시안(`Downloads/CHO_색상시안/` 에 번호별 폴더) 끝에 **4번 핑크 그레이지** 로.
 
