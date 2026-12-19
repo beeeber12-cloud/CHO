@@ -2,12 +2,15 @@ import React, { useMemo } from "react";
 import { motion } from "motion/react";
 
 /**
- * 첫 화면(오늘 함께 읽을 말씀)의 겨울 꾸밈 — 내리는 눈 + 가운데 줄 위의 작은 마을.
+ * 첫 화면(오늘 함께 읽을 말씀)의 겨울 꾸밈 — 내리는 눈 + 가운데 줄 위의 작은 장면.
+ *
+ * 장면: 눈사람 · 사람 · **예수님(가운데)** · 사람 · 교회 (2026-12-19)
+ * 사람과 예수님도 눈사람처럼 동글동글한 2등신으로 그려 한 그림체로 맞춘다.
  *
  * - 그림은 PNG 가 아니라 **손으로 그린 벡터(SVG)** 다. 어느 폰에서도 흐려지지 않고,
  *   파일을 따로 내려받지 않아 첫 화면이 늦게 뜨지 않는다.
  * - 생김새는 납작한(flat) 일러스트 — 흰 눈 + 벽돌빛 빨강 + 초록, 윤곽선 없이 면으로만.
- * - 네 그림 모두 **밑변이 viewBox 맨 아래**에 닿게 그렸다. 그래서 `items-end` 로 세우면
+ * - 그림 모두 **밑변이 viewBox 맨 아래**에 닿게 그렸다. 그래서 `items-end` 로 세우면
  *   가운데 줄을 바닥 삼아 나란히 선다.
  * - 바탕색은 건드리지 않는다. 눈은 글씨 **뒤**로 내린다 (글씨가 가려지면 안 된다).
  */
@@ -23,7 +26,9 @@ const SNOW_SHADE = "#E9E6DC";
 const RUST = "#C2502E";
 const RUST_DARK = "#9E3F24";
 const GREEN = "#4F9A74";
-const GREEN_DARK = "#3E8262";
+const SKIN = "#F4CDA5";
+const CHEEK = "#F0A48C";
+const EYE = "#3A3A3A";
 const TEAL = "#3F7A68";
 const GOLD = "#FFD166";
 const LIGHT = "#FFDD85";
@@ -117,8 +122,8 @@ function Snowman({ height }: { height: number }) {
       <rect x="28" y="25.5" width="28" height="6" rx="3" fill={SNOW_SHADE} />
       <circle cx="60" cy="27" r="3.6" fill={SNOW} />
       {/* 눈·코 */}
-      <circle cx="37.5" cy="35" r="1.6" fill="#3A3A3A" />
-      <circle cx="46.5" cy="35" r="1.6" fill="#3A3A3A" />
+      <circle cx="37.5" cy="35" r="1.6" fill={EYE} />
+      <circle cx="46.5" cy="35" r="1.6" fill={EYE} />
       <path d="M42 38 L53 40 L42 41.6 Z" fill="#EE9A2E" />
       {/* 목도리 */}
       <rect x="29" y="44.5" width="26" height="6" rx="3" fill={RUST} />
@@ -136,56 +141,96 @@ function Snowman({ height }: { height: number }) {
   );
 }
 
-function House({ height }: { height: number }) {
+interface PersonLook {
+  coat: string;
+  scarf: string;
+  hat: string;
+  hair: string;
+  /** 어깨까지 오는 긴 머리 */
+  longHair?: boolean;
+}
+
+/**
+ * 겨울옷 입은 사람 — 눈사람처럼 **동글동글한 2등신**.
+ * 큰 얼굴 · 종 모양 외투(밑단에 흰 털) · 벙어리장갑 · 방울 털모자.
+ */
+function Person({ height, look }: { height: number; look: PersonLook }) {
+  const { coat, scarf, hat, hair, longHair } = look;
   return (
-    <svg viewBox="0 0 76 72" style={{ height, width: "auto" }} aria-hidden="true">
-      <Drift w={76} h={72} />
-      {/* 굴뚝 */}
-      <rect x="51" y="15" width="8" height="14" fill={RUST_DARK} />
-      <rect x="49.5" y="12.5" width="11" height="4" rx="2" fill={SNOW} />
-      {/* 벽 */}
-      <rect x="12" y="33" width="52" height="35" fill={CREAM} />
-      {/* 지붕 — 벽돌빛 위에 눈이 소복이 */}
-      <polygon points="4,38 38,10 72,38" fill={RUST} />
-      <path d="M8 34.5 L38 10.5 L68 34.5 Q63 31.5 58 34 Q52 30.5 47 33.5 Q42 30 37 33 Q31 30 26 33.5 Q20 30.5 15 33.5 Q11 31.5 8 34.5 Z" fill={SNOW} />
-      {/* 창 — 따뜻한 불빛 */}
-      <rect x="18" y="42" width="13" height="12" rx="1.5" fill={LIGHT} />
-      <rect x="24" y="42" width="1.4" height="12" fill={CREAM_DARK} />
-      <rect x="18" y="47.4" width="13" height="1.4" fill={CREAM_DARK} />
-      <rect x="16.5" y="53.5" width="16" height="2.6" rx="1.3" fill={SNOW} />
-      {/* 문과 화환 */}
-      <path d="M40 68 V52 a6.5 6.5 0 0 1 13 0 V68 Z" fill={TEAL} />
-      <circle cx="46.5" cy="53" r="3" fill="none" stroke={GREEN} strokeWidth="1.8" />
-      <circle cx="46.5" cy="56" r="0.9" fill={RUST} />
-      <circle cx="50.3" cy="61" r="0.9" fill={LIGHT} />
+    <svg viewBox="0 0 56 76" style={{ height, width: "auto" }} aria-hidden="true">
+      <Drift w={56} h={76} />
+      {/* 긴 머리는 몸 뒤로 */}
+      {longHair && <path d="M14 24 Q14 10 28 10 Q42 10 42 24 L43.5 41 Q28 45 12.5 41 Z" fill={hair} />}
+      {/* 팔 + 벙어리장갑 */}
+      <rect x="9" y="40" width="8" height="18" rx="4" fill={coat} transform="rotate(18 13 40)" />
+      <rect x="39" y="40" width="8" height="18" rx="4" fill={coat} transform="rotate(-18 43 40)" />
+      <circle cx="7.6" cy="57" r="3.6" fill={scarf} />
+      <circle cx="48.4" cy="57" r="3.6" fill={scarf} />
+      {/* 장화 */}
+      <ellipse cx="22" cy="71" rx="4.6" ry="2.8" fill="#5A3A2A" />
+      <ellipse cx="34" cy="71" rx="4.6" ry="2.8" fill="#5A3A2A" />
+      {/* 종 모양 외투 + 밑단 흰 털 */}
+      <path d="M17 44 Q17 37 28 37 Q39 37 39 44 L43 66 Q43 69 40 69 H16 Q13 69 13 66 Z" fill={coat} />
+      <rect x="12.6" y="63.4" width="30.8" height="5.6" rx="2.8" fill={SNOW} />
+      <circle cx="28" cy="50" r="1.6" fill="#000" opacity="0.18" />
+      <circle cx="28" cy="56.5" r="1.6" fill="#000" opacity="0.18" />
+      {/* 목도리 */}
+      <rect x="31" y="37" width="5.6" height="12" rx="2.4" fill={scarf} transform="rotate(-8 33.8 37)" />
+      <rect x="16" y="34" width="24" height="6" rx="3" fill={scarf} />
+      {/* 얼굴 */}
+      <circle cx="28" cy="24" r="12" fill={SKIN} />
+      <circle cx="23.6" cy="25" r="1.5" fill={EYE} />
+      <circle cx="32.4" cy="25" r="1.5" fill={EYE} />
+      <circle cx="20.6" cy="28.6" r="2.2" fill={CHEEK} opacity="0.6" />
+      <circle cx="35.4" cy="28.6" r="2.2" fill={CHEEK} opacity="0.6" />
+      <path d="M25.8 29.2 Q28 31.2 30.2 29.2" stroke={EYE} strokeWidth="1" fill="none" strokeLinecap="round" />
+      {/* 방울 털모자 */}
+      <path d="M15.5 21 Q16 9 28 9 Q40 9 40.5 21 Z" fill={hat} />
+      <rect x="14" y="17.8" width="28" height="5.6" rx="2.8" fill={SNOW_SHADE} />
+      <circle cx="28" cy="8" r="3.8" fill={SNOW} />
     </svg>
   );
 }
 
-function Tree({ height }: { height: number }) {
+/**
+ * 예수님 — 같은 2등신 그림체. 흰 옷에 붉은 겉옷, 두 팔을 활짝 벌려 맞아 주신다.
+ * 머리 뒤로 은은한 금빛 고리. 눈은 웃는 눈.
+ */
+function Jesus({ height }: { height: number }) {
+  const HAIR = "#6B4A32";
   return (
-    <svg viewBox="0 0 60 84" style={{ height, width: "auto" }} aria-hidden="true">
-      <Drift w={60} h={84} />
-      <rect x="26" y="70" width="8" height="10" fill="#8A5A3B" />
-      {/* 세 단 — 아래부터 */}
-      <polygon points="30,40 57,73 3,73" fill={GREEN_DARK} />
-      <path d="M3 73 Q9 68 15 71 Q22 67 30 71 Q38 67 45 71 Q51 68 57 73 Z" fill={SNOW} />
-      <polygon points="30,22 50,51 10,51" fill={GREEN} />
-      <path d="M10 51 Q15 47 20 50 Q25 46.5 30 50 Q35 46.5 40 50 Q45 47 50 51 Z" fill={SNOW} />
-      <polygon points="30,9 44,31 16,31" fill={GREEN_DARK} />
-      <path d="M16 31 Q20 28 24 30.5 Q30 27 36 30.5 Q40 28 44 31 Z" fill={SNOW} />
-      {/* 장식 */}
-      <circle cx="21" cy="62" r="2" fill={RUST} />
-      <circle cx="38" cy="59" r="2" fill={GOLD} />
-      <circle cx="31" cy="66" r="2" fill={GOLD} />
-      <circle cx="24" cy="44" r="1.8" fill={GOLD} />
-      <circle cx="35" cy="41" r="1.8" fill={RUST} />
-      <circle cx="30" cy="24" r="1.6" fill={RUST} />
-      {/* 별 */}
-      <polygon
-        points="30,1 31.8,5.6 36.6,5.8 32.8,8.8 34.1,13.4 30,10.8 25.9,13.4 27.2,8.8 23.4,5.8 28.2,5.6"
-        fill={GOLD}
-      />
+    <svg viewBox="0 0 64 88" style={{ height, width: "auto" }} aria-hidden="true">
+      <Drift w={64} h={88} />
+      {/* 뒤의 빛 */}
+      <circle cx="32" cy="26" r="18" fill={GOLD} opacity="0.16" />
+      <circle cx="32" cy="26" r="15" fill="none" stroke={GOLD} strokeWidth="1.6" opacity="0.85" />
+      {/* 뒷머리 (어깨까지) */}
+      <path d="M19 27 Q19 12 32 12 Q45 12 45 27 L46.5 45 Q32 49 17.5 45 Z" fill={HAIR} />
+      {/* 활짝 벌린 두 팔 */}
+      <rect x="18.5" y="44" width="9" height="20" rx="4.5" fill={SNOW} transform="rotate(52 23 44)" />
+      <rect x="36.5" y="44" width="9" height="20" rx="4.5" fill={SNOW} transform="rotate(-52 41 44)" />
+      <circle cx="7.4" cy="56.4" r="3.4" fill={SKIN} />
+      <circle cx="56.6" cy="56.4" r="3.4" fill={SKIN} />
+      {/* 발 */}
+      <ellipse cx="26" cy="83.4" rx="4" ry="2.2" fill="#8A5A3B" />
+      <ellipse cx="38" cy="83.4" rx="4" ry="2.2" fill="#8A5A3B" />
+      {/* 흰 옷 */}
+      <path d="M21 50 Q21 41 32 41 Q43 41 43 50 L48 79 Q48 82 45 82 H19 Q16 82 16 79 Z" fill={SNOW} />
+      {/* 붉은 겉옷 — 왼어깨에서 오른쪽 아래로 */}
+      <path d="M21.5 44 Q25 40.6 30.5 41 L45.6 73 L47.4 79.5 Q47.4 82 45 82 H38.5 Z" fill={RUST} />
+      {/* 허리끈 */}
+      <path d="M19.6 58.5 H44.4 L44.9 61.5 H19.1 Z" fill={GOLD} opacity="0.95" />
+      {/* 얼굴 */}
+      <ellipse cx="32" cy="27.5" rx="11" ry="12" fill={SKIN} />
+      <path d="M21 24 Q21.5 15.5 32 15.5 Q42.5 15.5 43 24 Q38 19 32 20.6 Q26 19 21 24 Z" fill={HAIR} />
+      {/* 수염 */}
+      <path d="M21.4 29.5 Q22 40 32 40.5 Q42 40 42.6 29.5 Q38.6 34.4 32 34.4 Q25.4 34.4 21.4 29.5 Z" fill={HAIR} />
+      {/* 웃는 눈 · 볼 · 입 */}
+      <path d="M26.4 27.6 Q28 25.8 29.6 27.6" stroke={EYE} strokeWidth="1.1" fill="none" strokeLinecap="round" />
+      <path d="M34.4 27.6 Q36 25.8 37.6 27.6" stroke={EYE} strokeWidth="1.1" fill="none" strokeLinecap="round" />
+      <circle cx="24.6" cy="31" r="2" fill={CHEEK} opacity="0.55" />
+      <circle cx="39.4" cy="31" r="2" fill={CHEEK} opacity="0.55" />
+      <path d="M30.2 31.8 Q32 33.4 33.8 31.8" stroke={EYE} strokeWidth="0.9" fill="none" strokeLinecap="round" />
     </svg>
   );
 }
@@ -223,27 +268,33 @@ function Church({ height }: { height: number }) {
   );
 }
 
+/** 예수님 양옆에 한 명씩 */
+const LEFT_PERSON: PersonLook = { coat: "#E8A93A", scarf: RUST, hat: RUST, hair: "#3A2A20" };
+const RIGHT_PERSON: PersonLook = { coat: RUST, scarf: CREAM, hat: GREEN, hair: "#4A3326", longHair: true };
+
 /**
- * 가운데 줄 위에 서는 작은 마을. 밑변이 줄에 닿도록 부모가 줄 바로 위에 둔다.
- * 하나씩 톡톡 솟아오르며 나타난다.
+ * 가운데 줄 위에 서는 장면: 눈사람 · 사람 · **예수님(가운데)** · 사람 · 교회.
+ * 밑변이 줄에 닿도록 부모가 줄 바로 위에 둔다.
+ * 하나씩 톡톡 솟아오른다 — 예수님이 맨 먼저, 그다음 양옆으로 퍼진다.
  */
 export function WinterVillage() {
-  const items: { key: string; el: React.ReactNode }[] = [
-    { key: "snowman", el: <Snowman height={62} /> },
-    { key: "house", el: <House height={58} /> },
-    { key: "tree", el: <Tree height={70} /> },
-    { key: "church", el: <Church height={88} /> }
+  const items: { key: string; el: React.ReactNode; order: number }[] = [
+    { key: "snowman", el: <Snowman height={58} />, order: 2 },
+    { key: "left", el: <Person height={54} look={LEFT_PERSON} />, order: 1 },
+    { key: "jesus", el: <Jesus height={76} />, order: 0 },
+    { key: "right", el: <Person height={54} look={RIGHT_PERSON} />, order: 1 },
+    { key: "church", el: <Church height={82} />, order: 2 }
   ];
   return (
-    <span className="flex items-end justify-center gap-2.5 w-full" aria-hidden="true">
-      {items.map((it, i) => (
+    <span className="flex items-end justify-center gap-1.5 w-full" aria-hidden="true">
+      {items.map((it) => (
         <motion.span
           key={it.key}
           className="block leading-none"
           style={{ transformOrigin: "50% 100%" }}
           initial={{ opacity: 0, scaleY: 0.6, y: 6 }}
           animate={{ opacity: 1, scaleY: 1, y: 0 }}
-          transition={{ delay: 0.22 + i * 0.08, type: "spring", stiffness: 380, damping: 18 }}
+          transition={{ delay: 0.22 + it.order * 0.1, type: "spring", stiffness: 380, damping: 18 }}
         >
           {it.el}
         </motion.span>

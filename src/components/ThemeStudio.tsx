@@ -6,9 +6,14 @@ import {
   APP_DEFAULT_THEME,
   AppTheme,
   COLOR_ROLES,
+  CORAL_MINT_THEME,
   DEFAULT_THEME,
   FONTS,
   GRADIENT_ROLES,
+  PREV_DEFAULT_THEME,
+  SAGE_NAVY_THEME,
+  SAND_SAGE_THEME,
+  TEAL_PEACH_THEME,
   ThemeColorKey,
   ThemeGradientKey,
   applyTheme,
@@ -38,6 +43,12 @@ import {
  * 너무 밝으면 글씨가 사라진다. 그런 자리는 같은 색조에서 한두 단계 내려 썼다.
  */
 const PRESETS: { name: string; theme: AppTheme }[] = [
+  // 2026-12-19 까지의 기본색 — 베이지로 바뀐 뒤에도 이 색이 좋으신 분이 되돌아갈 길
+  { name: "청록 코랄", theme: PREV_DEFAULT_THEME },
+  { name: "샌드 세이지", theme: SAND_SAGE_THEME },
+  { name: "세이지 네이비", theme: SAGE_NAVY_THEME },
+  { name: "틸 피치", theme: TEAL_PEACH_THEME },
+  { name: "코랄 민트", theme: CORAL_MINT_THEME },
   {
     // #112 — 2557AB · DCE2E6 · F4F6F7 · FF7F57
     name: "파랑 오렌지",
@@ -262,7 +273,13 @@ export default function ThemeStudio({
     if (open) applyTheme(draft, false);
   }, [draft, open]);
 
-  const setColor = (key: ThemeColorKey, hex: string) => setDraft((d) => ({ ...d, [key]: hex }));
+  // 손으로 색을 고르면 그 갈래의 '바탕일 때 색' 은 버린다 — 고른 색이 글씨·바탕 모두에 그대로 보여야 한다
+  const setColor = (key: ThemeColorKey, hex: string) =>
+    setDraft((d) => {
+      const surface = d.surface ? { ...d.surface } : undefined;
+      if (surface) delete surface[key];
+      return { ...d, [key]: hex, surface: surface && Object.keys(surface).length ? surface : undefined };
+    });
   const setGrad = (key: ThemeGradientKey, part: "from" | "to" | "angle", v: string | number) =>
     setDraft((d) => ({ ...d, [key]: { ...d[key], [part]: v } }));
 

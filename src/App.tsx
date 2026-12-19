@@ -515,7 +515,11 @@ export default function App() {
                 setShowAccountMenu(false);
                 setShowSettings(true);
               }}
-              className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer shrink-0"
+              // 옅은 머리말 위에서도 보이도록 흰 동그라미에 제목색 톱니 (2026-12-19)
+              // (예전엔 bg-white/15 — 짙은 청록 머리말에서만 보였다)
+              className="w-8 h-8 rounded-full bg-white/85 hover:bg-white flex items-center justify-center transition cursor-pointer shrink-0"
+              // 제목색의 '바탕용' 값 — 어둡게 모드에서도 진한 색이라 흰 동그라미 위에서 보인다
+              style={{ color: "var(--u-title-bg, #0C3B2E)" }}
               title="설정"
             >
               <Settings size={16} />
@@ -527,7 +531,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowAccountMenu((v) => !v)}
-              className="w-8 h-8 rounded-full bg-[#FFBA00] text-[#4A3600] font-bold text-xs flex items-center justify-center cursor-pointer hover:brightness-105 transition shrink-0"
+              // 흰 테두리 — 머리말 색과 포인트색이 비슷해도 동그라미가 묻히지 않게
+              className="w-8 h-8 rounded-full bg-[#FFBA00] text-[#4A3600] font-bold text-xs flex items-center justify-center cursor-pointer hover:brightness-105 transition shrink-0 ring-2 ring-white/90"
               title={`${currentUser.name} 계정`}
               aria-haspopup="menu"
               aria-expanded={showAccountMenu}
