@@ -81,16 +81,21 @@ interface Props {
 }
 
 /**
- * 첫 화면의 색은 **앱 색을 따르지 않고 고정한다** (2026-12-19).
- * 앱을 파스텔 베이지로 바꾸면서도 첫 화면만은 지금의 짙은 청록 + 코랄로 두기로 했다
- * (겨울 장면·흰 글씨가 이 바탕에 맞춰져 있다). 2026-09 ~ 12 기본색의 값 그대로다.
+ * 첫 화면의 색은 **앱 색(꾸미기)을 따르지 않고 고정한다**.
+ * 2026-12-20 레이아웃 B 에 맞춰 짙은 남색 + 민트로 바꿨다 (사용자가 민트·레드 두 시안 중 민트를 고름).
+ * 그 전에는 청록 + 코랄(#327777 → #2D6161, #FB835B). 겨울 장면·흰 글씨는 짙은 바탕을 전제로 그려져 있다.
  */
 const C = {
-  grad: "linear-gradient(360deg, #327777, #2D6161)",
-  gold: "#FB835B",
-  onGold: "#2A2213",
-  /** 흰 단추 위 글씨 — 클래스가 아니라 style 로 칠해야 앱 색 덮어쓰기에 안 걸린다 */
-  button: "#12503B"
+  // 2026-12-20 레이아웃 B 색 — 짙은 보라빛 남색 바탕 + 민트 강조 (앱 기본색과 같은 갈래)
+  grad: "linear-gradient(180deg, #2B2540, #1B1727)",
+  base: "#231E32",
+  gold: "#6DCCB0",
+  onGold: "#1B1727",
+  /** 단추 — 클래스가 아니라 style 로 칠해야 앱 색 덮어쓰기에 안 걸린다 */
+  buttonBg: "#6DCCB0",
+  button: "#1B1727",
+  /** 바탕 위에 한 겹 눌러 주는 그늘 (짙은 바탕이라 옅게) */
+  shade: "rgba(0,0,0,0.08)"
 };
 
 export default function TodayVerseIntro({
@@ -214,10 +219,10 @@ export default function TodayVerseIntro({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
           className="fixed inset-0 z-[85] text-white"
-          style={{ backgroundImage: C.grad, backgroundColor: "#0C3C2F" }}
+          style={{ backgroundImage: C.grad, backgroundColor: C.base }}
         >
           {/* 글씨가 또렷하게 읽히도록 바탕을 한 겹 눌러 준다 */}
-          <div className="absolute inset-0 bg-black/30 pointer-events-none" />
+          <div className="absolute inset-0 pointer-events-none" style={{ background: C.shade }} />
 
           {/* 눈은 글씨 뒤로 내린다 */}
           {winter && <Snowfall />}
@@ -238,10 +243,10 @@ export default function TodayVerseIntro({
                 transition={{ delay: 0.1, duration: 0.36 }}
                 className={winter ? "block mb-4" : "block"}
               >
-                <span className="scripture-font block text-lg sm:text-xl text-white leading-relaxed break-keep">
+                <span className="scripture-font block text-base sm:text-lg text-white leading-relaxed break-keep">
                   “{cheer.text}”
                 </span>
-                <span className="block text-xs text-white/55 mt-3">{cheer.ref}</span>
+                <span className="block text-2xs text-white/55 mt-2.5">{cheer.ref}</span>
               </motion.span>
 
               {/* 가운데 줄 — 겨울에는 이 줄을 바닥 삼아 작은 마을이 선다 */}
@@ -260,7 +265,7 @@ export default function TodayVerseIntro({
                 className={winter ? "block w-full pt-8" : "block w-full pt-5 border-t border-white/15"}
               >
                 <span
-                  className="inline-block text-xs font-bold px-3 py-1.5 rounded-full"
+                  className="inline-block text-2xs font-bold px-2.5 py-1 rounded-full"
                   style={
                     notice
                       ? { background: C.gold, color: C.onGold }
@@ -272,11 +277,11 @@ export default function TodayVerseIntro({
 
                 {notice ? (
                   <span className="block mt-2.5">
-                    <span className="block text-sm text-white/75 break-keep">
+                    <span className="block text-xs text-white/70 break-keep">
                       {currentUser.name}님, 오늘 함께 읽을 말씀은
                     </span>
                     <span
-                      className="block text-2xl sm:text-3xl font-bold mt-1.5 leading-snug break-keep"
+                      className="block text-xl sm:text-2xl font-bold mt-1 leading-snug break-keep"
                       style={{ color: C.gold }}
                     >
                       {notice.verseTitle}
@@ -285,10 +290,10 @@ export default function TodayVerseIntro({
                   </span>
                 ) : (
                   <span className="block mt-2.5">
-                    <span className="block text-xl sm:text-2xl font-bold leading-snug break-keep text-white">
+                    <span className="block text-lg sm:text-xl font-bold leading-snug break-keep text-white">
                       오늘의 말씀이 설정되지 않았습니다
                     </span>
-                    <span className="block text-sm text-white/70 leading-relaxed break-keep mt-2">
+                    <span className="block text-xs text-white/70 leading-relaxed break-keep mt-1.5">
                       {isAdmin
                         ? "지체들이 기다리고 있습니다. 오늘 말씀을 올려 주세요."
                         : "관리자님의 설정을 기다리고 있습니다."}
@@ -301,12 +306,12 @@ export default function TodayVerseIntro({
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.26, duration: 0.34 }}
-                className="flex items-center gap-2 px-6 py-3.5 rounded-3xl text-base font-bold shadow-xl"
-                style={{ background: "#FFFFFF", color: C.button }}
+                className="flex items-center gap-1.5 px-5 py-3 rounded-full text-sm font-bold shadow-xl"
+                style={{ background: C.buttonBg, color: C.button }}
               >
-                {notice ? <BookOpen size={18} /> : <Clock size={18} />}
+                {notice ? <BookOpen size={16} /> : <Clock size={16} />}
                 {notice ? "말씀 보러 가기" : isAdmin ? "오늘 말씀 올리러 가기" : "성경통독으로 바로가기"}
-                <ChevronRight size={18} />
+                <ChevronRight size={16} />
               </motion.span>
             </span>
 
