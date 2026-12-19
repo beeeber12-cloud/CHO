@@ -717,6 +717,8 @@ export default function MeditationFeed({ currentUser, allUsers, prefilledVerse, 
           )}
         </div>
 
+        {/* 오른쪽 — 영성일기를 켜신 분은 위(묵상 나누기)·아래(영성일기) 둘로 나눈다 (2026-12-20 사용자 요청) */}
+        <div className="flex flex-col gap-2.5">
         {/* 글쓰기 — 쓰다 만 글이 남아 있으면 '이어쓰기'라고 알려 준다 */}
         <button
           onClick={() => {
@@ -724,30 +726,36 @@ export default function MeditationFeed({ currentUser, allUsers, prefilledVerse, 
             setEditingId(null);
             setFormError("");
           }}
-          className="relative text-left rounded-[20px] p-4 min-h-[128px] flex flex-col bg-[#231E32] text-white cursor-pointer transition hover:brightness-110"
+          className={`relative text-left rounded-[20px] flex flex-col bg-[#231E32] text-white cursor-pointer transition hover:brightness-110 ${journalEnabled ? "flex-1 px-3.5 py-3 pr-12 justify-center" : "flex-1 p-4 min-h-[128px]"}`}
         >
-          <span className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#6DCCB0] text-white flex items-center justify-center">
+          <span className={`absolute ${journalEnabled ? "top-1/2 -translate-y-1/2" : "top-3"} right-3 w-8 h-8 rounded-full bg-[#6DCCB0] text-white flex items-center justify-center`}>
             {showWriteForm ? <X size={16} strokeWidth={3} /> : <Plus size={16} strokeWidth={3} />}
           </span>
-          <span className="mt-auto text-sm font-extrabold break-keep">
+          <span className={`${journalEnabled ? "" : "mt-auto "}text-sm font-extrabold break-keep`}>
             {showWriteForm ? "닫기" : hasDraft ? "묵상 이어쓰기" : "묵상 나누기"}
           </span>
           <span className="text-xs font-bold mt-0.5 text-[#6DCCB0] break-keep">
             {showWriteForm ? "작성 창 닫기" : hasDraft ? "쓰던 글이 있어요" : "받은 은혜 적기"}
           </span>
         </button>
+
+        {/* 영성일기 — 설정에서 켜신 분께만 보인다 (기본은 없다). 나만 보는 일기라 자물쇠 */}
+        {journalEnabled && (
+          <button
+            onClick={() => setShowJournal(true)}
+            aria-label={possessiveTitle(currentUser.name, "영성일기")}
+            className="relative flex-1 text-left rounded-[20px] px-3.5 py-3 pr-12 flex flex-col justify-center bg-[#F8F1E4] cursor-pointer transition hover:brightness-95"
+          >
+            <span className="absolute top-1/2 -translate-y-1/2 right-3 w-8 h-8 rounded-full bg-white/80 text-[#231E32] flex items-center justify-center">
+              <Lock size={14} strokeWidth={2.5} />
+            </span>
+            <span className="text-sm font-extrabold text-[#231E32] break-keep">영성일기</span>
+            <span className="text-xs font-bold mt-0.5 text-[#8C8799] break-keep">나만 보는 일기</span>
+          </button>
+        )}
+        </div>
       </div>
 
-      {/* 영성일기는 설정에서 켜신 분께만 보인다 (기본은 없다) — 나누기보다 한 톤 연하게 */}
-      {journalEnabled && (
-        <button
-          onClick={() => setShowJournal(true)}
-          className="w-full bg-[#F1F4EE] hover:bg-[#E7ECE2] flex items-center justify-center gap-1.5 text-[#2F5D4A] font-bold text-sm px-3.5 py-3 rounded-3xl transition cursor-pointer whitespace-nowrap"
-        >
-          <Lock size={15} />
-          {possessiveTitle(currentUser.name, "영성일기")}
-        </button>
-      )}
 
       {showJournal && (
         <JournalModal currentUser={currentUser} onClose={() => setShowJournal(false)} />
