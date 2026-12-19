@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { BookOpen, ChevronRight, Clock } from "lucide-react";
 import { readingTable, tableIdOf } from "../lib/readingTables";
 import { cheerOf } from "../data/dailyCheer";
+import { Snowfall, WinterVillage, isWinterInKorea } from "./WinterScene";
 
 /**
  * 하루에 처음 앱을 여실 때 딱 한 번 뜨는 화면.
@@ -195,6 +196,8 @@ export default function TodayVerseIntro({
   const dateLine = koreanDate(notice ? notice.date : todayInKorea());
   /** 오늘의 위로 한 구절 — 날짜로 고르므로 공동체 모두가 같은 것을 본다 */
   const cheer = cheerOf(todayInKorea());
+  /** 겨울에는 눈이 내리고, 가운데 줄 위에 작은 마을이 선다 */
+  const winter = isWinterInKorea(todayInKorea());
 
   return (
     <AnimatePresence>
@@ -210,6 +213,9 @@ export default function TodayVerseIntro({
           {/* 글씨가 또렷하게 읽히도록 바탕을 한 겹 눌러 준다 */}
           <div className="absolute inset-0 bg-black/30 pointer-events-none" />
 
+          {/* 눈은 글씨 뒤로 내린다 */}
+          {winter && <Snowfall />}
+
           {/* 화면 아무 데나 누르셔도 들어간다 */}
           <button
             type="button"
@@ -224,7 +230,7 @@ export default function TodayVerseIntro({
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1, duration: 0.36 }}
-                className="block"
+                className={winter ? "block mb-4" : "block"}
               >
                 <span className="scripture-font block text-lg sm:text-xl text-white leading-relaxed break-keep">
                   “{cheer.text}”
@@ -232,12 +238,20 @@ export default function TodayVerseIntro({
                 <span className="block text-xs text-white/55 mt-3">{cheer.ref}</span>
               </motion.span>
 
+              {/* 가운데 줄 — 겨울에는 이 줄을 바닥 삼아 작은 마을이 선다 */}
+              {winter && (
+                <span className="block w-full -mb-6">
+                  <WinterVillage />
+                  <span className="block h-px w-full bg-white/30" />
+                </span>
+              )}
+
               {/* 오늘 읽을 말씀 — 어디인지만 담백하게 */}
               <motion.span
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2, duration: 0.34 }}
-                className="block w-full pt-5 border-t border-white/15"
+                className={winter ? "block w-full pt-8" : "block w-full pt-5 border-t border-white/15"}
               >
                 <span
                   className="inline-block text-xs font-bold px-3 py-1.5 rounded-full"

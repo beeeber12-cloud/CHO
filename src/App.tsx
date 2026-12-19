@@ -43,6 +43,22 @@ interface UserProfile {
   id: string;
   name: string;
   role: 'admin' | 'member';
+  /** 가입한 때 — 로그인할 때 서버가 알려 준다 (그 전부터 로그인해 계신 분은 없다) */
+  createdAt?: string;
+}
+
+/**
+ * 앱 사용법은 **새로 가입하신 분께만** 보여 드린다 (2026-12-19).
+ * 가입하고 이 기간 안에 처음 로그인하시면 뜬다. 기존 지체께는 다시 뜨지 않는다.
+ * 가입일을 모르는 계정(오래전 가입 · 예전에 로그인해 둔 기기)은 기존 지체로 본다.
+ */
+const NEW_MEMBER_DAYS = 7;
+
+function isNewMember(createdAt?: string): boolean {
+  if (!createdAt) return false;
+  const t = Date.parse(createdAt);
+  if (Number.isNaN(t)) return false;
+  return Date.now() - t < NEW_MEMBER_DAYS * 24 * 60 * 60 * 1000;
 }
 
 type TabType = 'notice' | 'feed' | 'gratitude' | 'challenge' | 'bible' | 'my' | 'qna' | 'quiz' | 'settings';
@@ -91,12 +107,6 @@ function tabFromUrl(): TabType | null {
  * (기능·코드는 그대로 살아 있음)
  */
 const SHOW_QNA_TAB = false;
-
-/**
- * 앱 사용 안내를 관리자에게만 먼저 보이던 시험 기간이 끝났다 (2026-09-12).
- * 이제 처음 들어오신 모든 분께 보이고, 그 다음 바로 글씨 크기·알림을 맞춰 드린다.
- */
-const GUIDE_FOR_ADMIN_ONLY = false;
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(() => {
@@ -206,9 +216,8 @@ export default function App() {
     if (!currentUser) return;
     fetchAllUsers();
     refreshChallenge();
-    // 아직 안 보신 분께 한 번만. (지금은 시험 중이라 관리자에게만)
-    const forMe = !GUIDE_FOR_ADMIN_ONLY || currentUser.role === "admin";
-    if (forMe && !guideSeen()) setGuideOpen(true);
+    // 새로 가입하신 분께만, 한 번. 다 보시면 바로 글씨 크기·알림을 맞춰 드린다.
+    if (isNewMember(currentUser.createdAt) && !guideSeen()) setGuideOpen(true);
     fetch("/api/communities/mine")
       .then((r) => (r.ok ? r.json() : null))
       .then((c) => {
@@ -370,7 +379,7 @@ export default function App() {
           const updatedSelf = data.find(u => u.id === currentUser.id);
           if (updatedSelf) {
             if (updatedSelf.name !== currentUser.name || updatedSelf.role !== currentUser.role) {
-              const syncedUser: UserProfile = { id: updatedSelf.id, name: updatedSelf.name, role: updatedSelf.role };
+              const syncedUser: UserProfile = { ...currentUser, id: updatedSelf.id, name: updatedSelf.name, role: updatedSelf.role };
               setCurrentUser(syncedUser);
               localStorage.setItem("bible_med_user", JSON.stringify(syncedUser));
             }

@@ -2191,7 +2191,7 @@ async function startServer() {
     console.log(`[공동체] '${name}' 을(를) 만들었습니다 (${id}, 첫 관리자 ${adminName}).`);
     res.json({
       community: { id, name, joinCode },
-      user: { id: admin.id, name: admin.name, role: admin.role },
+      user: { id: admin.id, name: admin.name, role: admin.role, createdAt: admin.createdAt },
       token: issueToken(getSessionSecret(), admin.id, admin.role, id)
     });
   });
@@ -2393,6 +2393,8 @@ async function startServer() {
       id: user.id,
       name: user.name,
       role: user.role,
+      // 앱 사용법을 새로 오신 분께만 보여 드리려고 가입일을 함께 알린다
+      createdAt: user.createdAt,
       // 이 증표가 있어야 계정 삭제·비밀번호 변경 같은 일을 할 수 있다
       token: issueToken(getSessionSecret(), user.id, user.role, cid)
     });
