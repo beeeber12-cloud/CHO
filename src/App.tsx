@@ -816,7 +816,10 @@ export default function App() {
         <div
           id="view-portal"
           ref={viewPortalRef}
-          className="min-h-[50vh] overflow-x-hidden"
+          // 좌우(·모바일은 위) 여백을 이 상자의 '안쪽 여백' 으로 옮겼다 — 보이는 자리는 그대로다.
+          // overflow-x-hidden 은 안쪽 여백까지는 자르지 않으므로, 성경통독처럼
+          // 바탕색을 화면 끝까지(시트 머리까지) 깔고 싶은 탭이 -mx/-mt 로 펼칠 수 있다 (2026-12-20)
+          className="min-h-[50vh] overflow-x-hidden -mx-[18px] px-[18px] -mt-[22px] pt-[22px] md:mt-0 md:pt-0"
           style={{ touchAction: "pan-y" }}
           {...tabSwipeHandlers}
         >

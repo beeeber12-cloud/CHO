@@ -928,7 +928,6 @@ export default function BibleReader({ currentUser, onSelectVerseForMeditation, i
 
   /** 통독 화면의 상자 색 — 플랜과 상관없이 한 색으로 둔다 */
   const planBox = "bg-[#E8F0E9]";
-  const planBoxHover = "hover:bg-[#E3ECE4]";
 
   /**
    * 화면 제목 — 따르는 플랜을 제목이 그대로 말해 준다.
@@ -1044,146 +1043,133 @@ export default function BibleReader({ currentUser, onSelectVerseForMeditation, i
 
   return (
     // 화면 어디를 눌러도 성경이 화면에 맞춰진다 (버튼·팝업은 제외 — alignReader 참고)
-    <div className="space-y-4 sm:space-y-6" onClick={alignReader}>
-      {/* Page title — 오른쪽 단추로 통독 플랜을 갈아 끼운다 */}
-      <div className="flex items-start justify-between gap-2.5">
-        <div className="min-w-0">
-          <h2 className="text-xl sm:text-2xl font-bold text-[#0C3B2E] break-keep">{readerTitle}</h2>
-          <p className="text-xs sm:text-sm text-[#6F8377] mt-0.5 truncate">
-            {myTable
-              ? `${myTable.goalTitle} · ${
-                  rjToday
-                    ? tableDayLabel(myTable, rjToday.index, rjToday.entry)
-                    : rjSchedule.length === 0
-                    ? "일정이 아직 정해지지 않았습니다"
-                    : "오늘은 쉬는 날"
-                }`
-              : `${goalTitleShown} · 하루 ${userProgress?.dailyTarget || 3}장`}
-          </p>
+    <div onClick={alignReader}>
+      {/*
+        앞·뒤 두 장으로 나뉜 화면 (2026-12-19, 사용자 캡처대로).
+        - 뒤 장: 성경통독 — 옅은 바탕색. 진행률·마지막 읽은 곳을 흰 상자 하나에, 구약/신약은 작게.
+        - 앞 장: 말씀 — 흰 바탕, 둥근 윗모서리 + 위로 번지는 옅은 그림자로 뒤 장 위에 겹쳐 얹힌다.
+        통독 쪽과 말씀 쪽이 한눈에 갈리도록, 그리고 통독 쪽이 자리를 덜 차지하도록.
+      */}
+      {/* 뒤 장 — 바탕색을 화면 좌우 끝과 흰 시트 머리(모바일)까지 깐다. 둥근 윗모서리는 시트와 같은 22px */}
+      <div className={`${planBox} -mx-[18px] -mt-[22px] md:mt-0 rounded-t-[22px] px-[18px] pt-[22px] md:pt-4 pb-10 space-y-3 transition-colors`}>
+        {/* 제목 — 오른쪽 단추로 통독 플랜을 갈아 끼운다 */}
+        <div className="flex items-start justify-between gap-2.5 px-0.5">
+          <div className="min-w-0">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#0C3B2E] break-keep">{readerTitle}</h2>
+            <p className="text-xs sm:text-sm text-[#6F8377] mt-0.5 truncate">
+              {myTable
+                ? `${myTable.goalTitle} · ${
+                    rjToday
+                      ? tableDayLabel(myTable, rjToday.index, rjToday.entry)
+                      : rjSchedule.length === 0
+                      ? "일정이 아직 정해지지 않았습니다"
+                      : "오늘은 쉬는 날"
+                  }`
+                : `${goalTitleShown} · 하루 ${userProgress?.dailyTarget || 3}장`}
+            </p>
+          </div>
+
+          {/* 통독 플랜 — 누르면 골라서 갈아 끼운다 (읽은 기록은 그대로다). 바탕색 위라 흰 단추 */}
+          {currentUser && (
+            <button
+              type="button"
+              disabled={switchingMode}
+              onClick={() => setShowPlanPicker(true)}
+              className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-3xl text-2xs sm:text-xs font-bold transition cursor-pointer disabled:opacity-60 text-[#2F5D4A] bg-white hover:bg-[#F7F7F7]"
+            >
+              <span className="whitespace-nowrap">{myTable ? `${myTable.short} 플랜` : "일반 통독 플랜"}</span>
+              <ChevronDown size={13} className="opacity-70" />
+            </button>
+          )}
         </div>
 
-        {/* 통독 플랜 — 누르면 골라서 갈아 끼운다 (읽은 기록은 그대로다) */}
+        {/* 진행률 · 설정 · (리딩지저스 권 띠) · 마지막 읽은 곳 — 흰 상자 하나에 줄로 나눠 담는다 */}
         {currentUser && (
-          <button
-            type="button"
-            disabled={switchingMode}
-            onClick={() => setShowPlanPicker(true)}
-            className={`shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-3xl text-2xs sm:text-xs font-bold transition cursor-pointer disabled:opacity-60 text-[#2F5D4A] ${planBox} ${planBoxHover}`}
-          >
-            <span className="whitespace-nowrap">{myTable ? `${myTable.short} 플랜` : "일반 통독 플랜"}</span>
-            <ChevronDown size={13} className="opacity-70" />
-          </button>
-        )}
-      </div>
-
-      {/* 진행률 + 마지막 읽은 곳 + 구약/신약을 한 상자로 묶었다 (시안의 .nav-card) */}
-      <div className={`${planBox} rounded-3xl sm:rounded-[32px] p-4 sm:p-5 space-y-4 transition-colors`}>
-        {/* 진행률 · 통독 설정 — 한 줄 버튼으로 줄이고, 자세한 내용은 팝업에서 본다.
-            (예전에는 진행률·목표·체크리스트가 여기 다 펼쳐져 있어 본문이 한참 아래 있었다) */}
-        {currentUser && (
-          <button
-            type="button"
-            onClick={() => setShowProgressModal(true)}
-            // 상자 안 어디를 눌러도 열린다 (글씨·막대·빈 자리 모두 이 단추 안이다)
-            className="w-full flex items-center gap-3 bg-white rounded-2xl p-3.5 text-left cursor-pointer transition hover:bg-[#F4F4F4]"
-          >
-            <span className="flex-1 min-w-0">
-              <span className="block text-sm font-bold text-[#14261E]">
-                {myTable ? `${myTable.short} 통독 진행률` : "통독 진행률"} {progressPercent}%
-              </span>
-              <span className="block text-2xs text-[#6F8377] mt-0.5 truncate">
-                {/* 리딩지저스는 하루 분량을 통독표가 정하므로 '하루 n장'을 적지 않는다 */}
-                {isRJ
-                  ? `${completedCount}장 / ${targetCount}장 · 통독표대로`
-                  : `${completedCount}장 / ${targetCount}장 · 하루 ${userProgress?.dailyTarget || 3}장`}
-              </span>
-              <span className="block w-full bg-[#E4E4E4] rounded-full h-1 overflow-hidden mt-1.5">
+          <div className="bg-white rounded-2xl overflow-hidden divide-y divide-[#F0F0F0]">
+            {/* 진행률 — 줄 어디를 눌러도 통독 설정이 열린다 */}
+            <button
+              type="button"
+              onClick={() => setShowProgressModal(true)}
+              // 글은 최소로 — "진행률 2%" + 막대 + 설정 아이콘 한 줄. 몇 장/하루 몇 장은 제목 아래에 이미 있다
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-left cursor-pointer transition hover:bg-[#F7F7F7]"
+            >
+              <span className="text-xs font-bold text-[#6F8377] shrink-0">진행률</span>
+              <span className="text-sm font-bold text-[#14261E] shrink-0 tabular-nums">{progressPercent}%</span>
+              <span className="flex-1 bg-[#ECECEC] rounded-full h-1 overflow-hidden">
                 <span
                   className="block bg-gradient-to-r from-[#6D9773] to-[#FFBA00] h-full rounded-full transition-all duration-500"
                   style={{ width: `${Math.max(2, progressPercent)}%` }}
                 />
               </span>
-            </span>
-            {/* 꺾쇠 대신 설정 아이콘 — 눌러서 통독 설정으로 들어간다는 뜻이 더 분명하다 */}
-            <span className="w-9 h-9 rounded-full bg-[#F0F0F0] text-[#4A6B57] flex items-center justify-center shrink-0">
-              <Settings size={17} />
-            </span>
-          </button>
-        )}
+              {/* 설정 아이콘 — 눌러서 통독 설정으로 들어간다는 뜻 */}
+              <Settings size={16} className="text-[#9AA79E] shrink-0" />
+            </button>
 
-        {/* 지금 읽는 곳이 여섯 걸음 중 어디인지 — 리딩지저스에만 붙는다.
-            매일 저절로 보이므로, 따로 찾아 들어가지 않아도 맥락이 붙는다. */}
-        {rjVolume && (
-          <button
-            type="button"
-            onClick={() => setShowRjJourney(true)}
-            className="w-full flex items-center gap-2.5 px-1.5 text-left cursor-pointer"
-          >
-            <span
-              className="w-[34px] h-[34px] rounded-full flex items-center justify-center text-white text-2xs font-black shrink-0 leading-none"
-              style={{ background: volumeColor(rjVolume.no) }}
+            {/* 지금 읽는 곳이 여섯 걸음 중 어디인지 — 리딩지저스에만 붙는다 */}
+            {rjVolume && (
+              <button
+                type="button"
+                onClick={() => setShowRjJourney(true)}
+                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left cursor-pointer transition hover:bg-[#F7F7F7]"
+              >
+                <span
+                  className="w-[30px] h-[30px] rounded-full flex items-center justify-center text-white text-2xs font-black shrink-0 leading-none"
+                  style={{ background: volumeColor(rjVolume.no) }}
+                >
+                  {rjVolume.no}권
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-xs font-bold text-[#14261E] truncate">{rjVolume.title}</span>
+                  <span className="block text-2xs text-[#6F8377] truncate mt-0.5">“{rjVolume.theme}”</span>
+                </span>
+                <ChevronRight size={15} className="text-[#9aa79e] shrink-0" />
+              </button>
+            )}
+
+            {/* 마지막에 읽던 곳 */}
+            <button
+              type="button"
+              onClick={() => {
+                const book = BIBLE_BOOKS.find(b => b.name === (userProgress?.lastReadBook || "창세기")) || BIBLE_BOOKS[0];
+                setHighlightVerse(null);
+                setPendingScroll(true);
+                handleSelectBookChapter(book, userProgress?.lastReadChapter || 1);
+              }}
+              className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left cursor-pointer transition hover:bg-[#F7F7F7]"
             >
-              {rjVolume.no}권
-            </span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-sm font-bold text-[#14261E] truncate">
-                {rjVolume.title}
-              </span>
-              <span className="block text-2xs text-[#6F8377] truncate mt-0.5">
-                “{rjVolume.theme}”
-              </span>
-            </span>
-            <ChevronRight size={16} className="text-[#9aa79e] shrink-0" />
-          </button>
-        )}
-
-        {/* 마지막에 읽던 곳 — 카드 배경과 이어지도록 자체 배경 없이 구분선만 */}
-        {currentUser && (
-          <button
-            type="button"
-            onClick={() => {
-              const book = BIBLE_BOOKS.find(b => b.name === (userProgress?.lastReadBook || "창세기")) || BIBLE_BOOKS[0];
-              setHighlightVerse(null);
-              setPendingScroll(true);
-              handleSelectBookChapter(book, userProgress?.lastReadChapter || 1);
-            }}
-            className="w-full flex items-center justify-between gap-2 px-1.5 transition cursor-pointer text-left"
-          >
-            <span className="min-w-0">
-              <span className="block text-2xs font-bold text-[#6F8377]">마지막 읽은 곳</span>
-              <strong className="block text-sm font-bold text-[#0C3B2E] truncate mt-0.5">
+              {/* 글은 최소로 — 읽던 장 + "이어서" */}
+              <strong className="min-w-0 text-sm font-bold text-[#0C3B2E] truncate">
                 {userProgress?.lastReadBook || "창세기"} {userProgress?.lastReadChapter || 1}장
               </strong>
-            </span>
-            <span className="shrink-0 flex items-center gap-0.5 text-xs font-bold text-[#195C50]">
-              이어서 읽기
-              <ChevronRight size={14} />
-            </span>
-          </button>
+              <span className="shrink-0 flex items-center gap-0.5 text-xs font-bold text-[#195C50]">
+                이어서
+                <ChevronRight size={14} />
+              </span>
+            </button>
+          </div>
         )}
 
-        {/* 구약 / 신약 — 누르면 권·장·절 선택 팝업이 열린다 */}
-        <div
-          className={`grid grid-cols-2 gap-2.5 ${currentUser ? "pt-4 border-t border-[#EDEDED]" : ""}`}
-        >
+        {/* 구약 / 신약 — 작게. 누르면 권·장·절 선택 팝업이 열린다 */}
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => openNavModal('OT')}
-            className="grad-teal flex items-center justify-center gap-2 px-3 py-3 rounded-3xl text-white font-bold text-sm sm:text-base transition cursor-pointer hover:brightness-110"
+            className="grad-teal flex items-center justify-center px-3 py-2 rounded-2xl text-white font-bold text-xs sm:text-sm transition cursor-pointer hover:brightness-110"
           >
-            <span>구약 (39권)</span>
+            구약 (39권)
           </button>
           <button
             type="button"
             onClick={() => openNavModal('NT')}
-            className="grad-forest flex items-center justify-center gap-2 px-3 py-3 rounded-3xl text-white font-bold text-sm sm:text-base transition cursor-pointer hover:brightness-110"
+            className="grad-forest flex items-center justify-center px-3 py-2 rounded-2xl text-white font-bold text-xs sm:text-sm transition cursor-pointer hover:brightness-110"
           >
-            <span>신약 (27권)</span>
+            신약 (27권)
           </button>
         </div>
       </div>
 
-      {/* 3. Main Bible Chapter Reader Display */}
+      {/* 앞 장 — 말씀. 뒤 장의 아랫부분 위로 겹쳐 얹힌다 */}
+      <div className="relative z-10 -mx-[18px] px-[18px] -mt-6 bg-white rounded-t-[26px] pt-2 shadow-[0_-8px_18px_-6px_rgba(7,42,32,0.16)]">
       <div ref={readerRef} className="scroll-mt-4" />
       <AnimatePresence mode="wait">
         {/* 처음 불러올 때만 보여준다. 장을 넘길 때는 보던 본문을 그대로 두어야 깜빡이지 않는다 */}
@@ -1375,6 +1361,7 @@ export default function BibleReader({ currentUser, onSelectVerseForMeditation, i
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
 
       {/* 리딩지저스 여정 지도 — 권 띠를 누르면 열린다 */}
       {showRjJourney && (
